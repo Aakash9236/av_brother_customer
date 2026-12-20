@@ -20,5 +20,4 @@ jobs:
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
       - run: pnpm type-check
-      - run: cd storefront && pnpm build
-      - run: cd admin && pnpm build
+      - run: pnpm build

@@ -1,35 +1,17 @@
-# AV Brothers — Standalone Frontend
+# AV Brothers — Customer Storefront (`AVBrother_Frontend`)
 
-Independent frontend workspace containing the customer storefront, admin control center, and shared UI/contract packages.
+Standalone Next.js 15 customer-facing clothing e-commerce storefront.
 
 ## Folder Structure
+- `src/app/` — App Router pages (`/`, `/products`, `/products/[slug]`, `/cart`, `/checkout`, `/account/*`, `/auth/*`, `/about`, `/contact`).
+- `src/components/` — Storefront UI (`Header`, `Footer`, `ProductCard`, `CartDrawer`, `PriceBreakdownCard`, `av-ui/`).
+- `src/lib/` — Storefront API client (`api.ts`, proxies `/v1/*` via `next.config.ts`) and dynamic store profile hook (`useStoreProfile.ts`).
+- `src/store/` — Client state (`cart.ts`, `toast.ts`) via Zustand.
 
-| Folder | Role | Deployed To | Local Port |
-| :--- | :--- | :--- | :--- |
-| **`storefront/`** | Next.js 15 Customer Storefront (`@av/storefront`) | Vercel (`av-brothers`) | `3000` |
-| **`admin/`** | Next.js 15 Admin Control Center (`@av/admin`) | Vercel (`av-brothers-admin`) | `3001` |
-| **`packages/ui/`** | Shared `@av/ui` Design System (`AvLogo`, `SplashScreen`, `DataTable`, `Charts`) | Transpiled by apps | — |
-| **`packages/config/`** | Shared `@av/config` (`BRAND_CONFIG`) | Transpiled by apps | — |
-| **`packages/shared-types/`** | Shared TypeScript types | Transpiled by apps | — |
-| **`packages/validation/`** | Shared Zod schemas | Transpiled by apps | — |
-| **`packages/api-client/`** | Shared API client helpers | Transpiled by apps | — |
-| **`docker/`** | `Dockerfile.storefront` and `Dockerfile.admin` | Container builds | — |
-
-## Quick Start
-
+## Commands
 ```bash
 pnpm install
-pnpm dev
-```
-
-Make sure the backend API (`../Backend`) is running on `http://localhost:4000` (or set `BACKEND_ORIGIN` / `NEXT_PUBLIC_API_URL` in `.env.local`).
-
-## Common Commands
-
-```bash
-pnpm dev              # Run Storefront (3000) + Admin (3001) in parallel
-pnpm dev:storefront   # Run Storefront only
-pnpm dev:admin        # Run Admin Panel only
-pnpm type-check       # Type-check all apps and packages
-pnpm build            # Build packages, Storefront, and Admin
+pnpm dev         # http://localhost:3000
+pnpm type-check
+pnpm build
 ```

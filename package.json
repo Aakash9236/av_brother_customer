@@ -1,0 +1,27 @@
+{
+  "name": "av-brand-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AV Brothers — Customer Storefront, Admin Panel & Shared UI Packages",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.14.2",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @av/storefront --filter @av/admin run dev",
+    "dev:storefront": "pnpm --filter @av/storefront dev",
+    "dev:admin": "pnpm --filter @av/admin dev",
+    "build": "pnpm -r --if-present run build",
+    "lint": "pnpm -r --if-present run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\" --ignore-path .gitignore",
+    "type-check": "pnpm -r --if-present run type-check"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.16.0",
+    "@typescript-eslint/parser": "^8.16.0",
+    "eslint": "^9.15.0",
+    "prettier": "^3.4.1",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Truck, ShieldCheck, RefreshCw } from 'lucide-react';
 import { api } from '@/lib/api';
+import { LUXURY_EASE, SNAPPY_SPRING } from '@/lib/motion';
 import { useStoreProfile } from '@/lib/useStoreProfile';
 import { ProductCard, ProductCardData } from '@/components/ProductCard';
 import { ProductCardSkeleton } from '@/components/av-ui';
@@ -97,74 +99,116 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero Banner */}
+      {/* Hero Banner — Pose-to-Pose Choreography & Slow-In/Slow-Out Atmospheric Zoom */}
       <section className="relative h-[72vh] min-h-[460px] w-full overflow-hidden bg-[#0F0E0C] sm:h-[82vh] sm:min-h-[540px]">
         {hero.imageUrl && (
-          <img
+          <motion.img
+            initial={{ scale: 1.07, opacity: 0.5 }}
+            animate={{ scale: 1, opacity: 0.75 }}
+            transition={{ duration: 1.25, ease: LUXURY_EASE }}
             src={hero.imageUrl}
             alt={hero.title || 'AV Brothers'}
-            className="h-full w-full object-cover opacity-75"
+            className="h-full w-full object-cover"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
         <div className="absolute inset-0 mx-auto flex max-w-7xl flex-col justify-end px-6 pb-16 sm:pb-24">
-          <p className="text-xs font-medium uppercase tracking-[0.28em] text-[#C5A059]">
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08, ease: LUXURY_EASE }}
+            className="text-xs font-medium uppercase tracking-[0.28em] text-[#C5A059]"
+          >
             AV Brothers — Signature Line
-          </p>
-          <h1 className="mt-3 max-w-2xl font-display text-4xl font-semibold leading-[1.08] text-white sm:text-6xl">
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.58, delay: 0.18, ease: LUXURY_EASE }}
+            className="mt-3 max-w-2xl font-display text-4xl font-semibold leading-[1.08] text-white sm:text-6xl"
+          >
             {hero.title}
-          </h1>
+          </motion.h1>
           {hero.subtitle && (
-            <p className="mt-4 max-w-xl text-base text-brand-100/90 sm:text-lg">{hero.subtitle}</p>
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.52, delay: 0.3, ease: LUXURY_EASE }}
+              className="mt-4 max-w-xl text-base text-brand-100/90 sm:text-lg"
+            >
+              {hero.subtitle}
+            </motion.p>
           )}
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link
-              href={hero.ctaLink || '/products'}
-              className="inline-flex items-center gap-2 bg-surface-primary px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-900 transition-colors hover:bg-brand-100"
-            >
-              {hero.ctaText || 'Explore Collection'}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/products?newArrival=true"
-              className="inline-flex items-center gap-2 border border-white/60 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-white/10"
-            >
-              New Arrivals
-            </Link>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.42, ease: LUXURY_EASE }}
+            className="mt-8 flex flex-wrap gap-4"
+          >
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scaleX: 1.03, scaleY: 0.94 }} transition={SNAPPY_SPRING}>
+              <Link
+                href={hero.ctaLink || '/products'}
+                className="group/hero inline-flex items-center gap-2 rounded-md bg-surface-primary px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-900 shadow-lg transition-colors hover:bg-brand-100"
+              >
+                {hero.ctaText || 'Explore Collection'}
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/hero:translate-x-1" />
+              </Link>
+            </motion.div>
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scaleX: 1.03, scaleY: 0.94 }} transition={SNAPPY_SPRING}>
+              <Link
+                href="/products?newArrival=true"
+                className="inline-flex items-center gap-2 rounded-md border border-white/60 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-xs transition-colors hover:bg-white/10"
+              >
+                New Arrivals
+              </Link>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Trust & Service Highlights */}
       <section className="border-b border-line-subtle bg-surface-secondary/60">
         <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-line-subtle px-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="flex items-center gap-3 py-5 sm:pr-6">
-            <Truck className="h-5 w-5 text-brand-500" strokeWidth={1.5} />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
-                Pan-India Complimentary Delivery
-              </p>
-              <p className="text-xs text-ink-secondary">Free express shipping on orders above ₹999</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 py-5 sm:px-6">
-            <RefreshCw className="h-5 w-5 text-brand-500" strokeWidth={1.5} />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
-                7-Day Easy Exchanges
-              </p>
-              <p className="text-xs text-ink-secondary">Hassle-free doorstep pickup &amp; size swaps</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 py-5 sm:pl-6">
-            <ShieldCheck className="h-5 w-5 text-brand-500" strokeWidth={1.5} />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
-                AV Brothers Craftsmanship
-              </p>
-              <p className="text-xs text-ink-secondary">260+ GSM organic cottons &amp; Italian wool blends</p>
-            </div>
-          </div>
+          {[
+            {
+              icon: Truck,
+              title: 'Pan-India Complimentary Delivery',
+              desc: 'Free express shipping on orders above ₹999',
+              pad: 'sm:pr-6',
+            },
+            {
+              icon: RefreshCw,
+              title: '7-Day Easy Exchanges',
+              desc: 'Hassle-free doorstep pickup & size swaps',
+              pad: 'sm:px-6',
+            },
+            {
+              icon: ShieldCheck,
+              title: 'AV Brothers Craftsmanship',
+              desc: '260+ GSM organic cottons & Italian wool blends',
+              pad: 'sm:pl-6',
+            },
+          ].map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.38, delay: idx * 0.08, ease: LUXURY_EASE }}
+                className={`flex items-center gap-3 py-5 ${item.pad}`}
+              >
+                <Icon className="h-5 w-5 text-brand-500" strokeWidth={1.5} />
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-primary">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-ink-secondary">{item.desc}</p>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
       </section>
 
@@ -180,31 +224,39 @@ export default function HomePage() {
             </div>
             <Link
               href="/products"
-              className="text-xs font-medium uppercase tracking-[0.15em] text-ink-secondary hover:text-ink-primary"
+              className="text-xs font-medium uppercase tracking-[0.15em] text-ink-secondary transition-colors hover:text-ink-primary"
             >
               View All →
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {DEFAULT_CATEGORIES.map((cat) => (
-              <Link
+            {DEFAULT_CATEGORIES.map((cat, idx) => (
+              <motion.div
                 key={cat.slug}
-                href={`/products?category=${cat.slug}`}
-                className="group relative aspect-[4/5] overflow-hidden bg-surface-secondary"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.48, delay: idx * 0.09, ease: LUXURY_EASE }}
+                whileHover={{ y: -5 }}
               >
-                <img
-                  src={cat.img}
-                  alt={cat.title}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                <div className="absolute bottom-6 left-6 text-white">
-                  <h3 className="font-display text-2xl font-semibold">{cat.title}</h3>
-                  <span className="mt-1 inline-block text-xs uppercase tracking-[0.15em] text-brand-200">
-                    Explore →
-                  </span>
-                </div>
-              </Link>
+                <Link
+                  href={`/products?category=${cat.slug}`}
+                  className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-surface-secondary shadow-sm transition-shadow duration-300 hover:shadow-xl"
+                >
+                  <img
+                    src={cat.img}
+                    alt={cat.title}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent transition-opacity duration-300 group-hover:from-black/80" />
+                  <div className="absolute bottom-6 left-6 text-white">
+                    <h3 className="font-display text-2xl font-semibold">{cat.title}</h3>
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs uppercase tracking-[0.15em] text-brand-200 transition-transform duration-300 group-hover:translate-x-1">
+                      Explore →
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
         </section>
@@ -234,31 +286,39 @@ export default function HomePage() {
                 </div>
                 <Link
                   href="/products"
-                  className="text-xs font-medium uppercase tracking-[0.15em] text-ink-secondary hover:text-ink-primary"
+                  className="text-xs font-medium uppercase tracking-[0.15em] text-ink-secondary transition-colors hover:text-ink-primary"
                 >
                   View All →
                 </Link>
               </div>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                {cats.map((cat) => (
-                  <Link
+                {cats.map((cat, idx) => (
+                  <motion.div
                     key={cat.slug}
-                    href={`/products?category=${cat.slug}`}
-                    className="group relative aspect-[4/5] overflow-hidden bg-surface-secondary"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.48, delay: idx * 0.09, ease: LUXURY_EASE }}
+                    whileHover={{ y: -5 }}
                   >
-                    <img
-                      src={cat.img}
-                      alt={cat.title}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                    <div className="absolute bottom-6 left-6 text-white">
-                      <h3 className="font-display text-2xl font-semibold">{cat.title}</h3>
-                      <span className="mt-1 inline-block text-xs uppercase tracking-[0.15em] text-brand-200">
-                        Explore →
-                      </span>
-                    </div>
-                  </Link>
+                    <Link
+                      href={`/products?category=${cat.slug}`}
+                      className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-surface-secondary shadow-sm transition-shadow duration-300 hover:shadow-xl"
+                    >
+                      <img
+                        src={cat.img}
+                        alt={cat.title}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                      <div className="absolute bottom-6 left-6 text-white">
+                        <h3 className="font-display text-2xl font-semibold">{cat.title}</h3>
+                        <span className="mt-1 inline-flex items-center gap-1 text-xs uppercase tracking-[0.15em] text-brand-200 transition-transform duration-300 group-hover:translate-x-1">
+                          Explore →
+                        </span>
+                      </div>
+                    </Link>
+                  </motion.div>
                 ))}
               </div>
             </section>
@@ -268,12 +328,18 @@ export default function HomePage() {
         if (section.type === 'PROMO_BANNER' || section.type === 'COLLECTION_SPOTLIGHT') {
           return (
             <section key={section.id} className="mx-auto max-w-7xl px-6 py-12">
-              <div className="relative overflow-hidden bg-[#0F0E0C] px-8 py-16 text-white sm:px-14">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.55, ease: LUXURY_EASE }}
+                className="group relative overflow-hidden rounded-2xl bg-[#0F0E0C] px-8 py-16 text-white shadow-xl sm:px-14"
+              >
                 {section.imageUrl && (
                   <img
                     src={section.imageUrl}
                     alt={section.title || 'Campaign'}
-                    className="absolute inset-0 h-full w-full object-cover opacity-35"
+                    className="absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />
                 )}
                 <div className="relative z-10 max-w-xl">
@@ -284,12 +350,12 @@ export default function HomePage() {
                   )}
                   <Link
                     href={section.ctaLink || '/products'}
-                    className="mt-6 inline-block bg-surface-primary px-7 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-brand-900 hover:bg-brand-100"
+                    className="mt-6 inline-block rounded-md bg-surface-primary px-7 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-brand-900 transition-colors hover:bg-brand-100"
                   >
                     {section.ctaText || 'Discover'}
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             </section>
           );
         }
@@ -331,7 +397,17 @@ export default function HomePage() {
               <div className="grid grid-cols-2 gap-3.5 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
                 {!list
                   ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
-                  : list.map((p) => <ProductCard key={p.id} product={p} />)}
+                  : list.map((p, idx) => (
+                      <motion.div
+                        key={p.id}
+                        initial={{ opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{ duration: 0.42, delay: idx * 0.06, ease: LUXURY_EASE }}
+                      >
+                        <ProductCard product={p} />
+                      </motion.div>
+                    ))}
               </div>
             </div>
           </section>
@@ -359,7 +435,17 @@ export default function HomePage() {
             <div className="grid grid-cols-2 gap-3.5 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
               {loadingNew
                 ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
-                : newArrivals?.map((p) => <ProductCard key={p.id} product={p} />)}
+                : newArrivals?.map((p, idx) => (
+                    <motion.div
+                      key={p.id}
+                      initial={{ opacity: 0, y: 18 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.42, delay: idx * 0.06, ease: LUXURY_EASE }}
+                    >
+                      <ProductCard product={p} />
+                    </motion.div>
+                  ))}
             </div>
           </div>
         </section>
@@ -382,13 +468,29 @@ export default function HomePage() {
         <div className="grid grid-cols-2 gap-3.5 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {loadingBest
             ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
-            : bestSellers?.map((p) => <ProductCard key={p.id} product={p} />)}
+            : bestSellers?.map((p, idx) => (
+                <motion.div
+                  key={p.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.42, delay: idx * 0.06, ease: LUXURY_EASE }}
+                >
+                  <ProductCard product={p} />
+                </motion.div>
+              ))}
         </div>
       </section>
 
       {/* AV Brothers Editorial Manifesto */}
       <section className="border-t border-line-subtle bg-[#0F0E0C] px-6 py-20 text-center text-[#FAF8F4]">
-        <div className="mx-auto max-w-3xl">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.55, ease: LUXURY_EASE }}
+          className="mx-auto max-w-3xl"
+        >
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#C5A059]">
             {profile.manifestoEyebrow}
           </p>
@@ -400,11 +502,11 @@ export default function HomePage() {
           </p>
           <Link
             href="/about"
-            className="mt-8 inline-block border border-[#C5A059] px-8 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#C5A059] transition-colors hover:bg-[#C5A059] hover:text-[#0F0E0C]"
+            className="mt-8 inline-block rounded-md border border-[#C5A059] px-8 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#C5A059] transition-colors hover:bg-[#C5A059] hover:text-[#0F0E0C]"
           >
             Discover Our Craft
           </Link>
-        </div>
+        </motion.div>
       </section>
     </div>
   );

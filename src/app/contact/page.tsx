@@ -19,7 +19,7 @@ export default function ContactPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div className="space-y-4 border border-line-subtle bg-white p-6">
+        <div className="space-y-4 rounded-xl border border-line-subtle bg-white p-6 shadow-xs transition-all hover:shadow-md">
           <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-500">
             Direct Contact
           </h2>
@@ -49,7 +49,7 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="space-y-4 border border-line-subtle bg-white p-6">
+        <div className="space-y-4 rounded-xl border border-line-subtle bg-white p-6 shadow-xs transition-all hover:shadow-md">
           <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-500">
             Leadership &amp; Locations
           </h2>

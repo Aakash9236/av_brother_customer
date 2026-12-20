@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import { LUXURY_EASE, SNAPPY_SPRING } from '@/lib/motion';
 
 interface ModalProps {
   open: boolean;
@@ -31,29 +32,34 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' }:
           aria-label={title || 'Dialog'}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
+          {/* Staging the Focus: darkened backdrop with subtle blur */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: LUXURY_EASE }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[3px]"
           />
           <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-[2px] bg-surface-primary p-6 shadow-2xl`}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
+            transition={SNAPPY_SPRING}
+            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-xl border border-line-subtle bg-surface-primary p-6 shadow-2xl`}
           >
             <div className="flex items-center justify-between border-b border-line-subtle pb-4">
               {title && <h2 className="font-display text-xl font-semibold text-ink-primary">{title}</h2>}
-              <button
+              <motion.button
+                whileHover={{ rotate: 90 }}
+                whileTap={{ scale: 0.9 }}
+                transition={SNAPPY_SPRING}
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="ml-auto p-1 text-ink-secondary hover:text-ink-primary"
+                className="ml-auto rounded-md p-1.5 text-ink-secondary hover:bg-surface-secondary hover:text-ink-primary"
               >
                 <X className="h-5 w-5" />
-              </button>
+              </motion.button>
             </div>
             <div className="mt-5">{children}</div>
           </motion.div>

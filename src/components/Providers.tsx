@@ -5,6 +5,7 @@ import { MotionConfig } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useCartStore } from '@/store/cart';
 import { ToastContainer } from '@/components/ui/Toast';
+import { CartFlyLayer } from '@/components/CartFlyLayer';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -26,6 +27,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>
         {children}
+        <CartFlyLayer />
         <ToastContainer />
       </QueryClientProvider>
     </MotionConfig>

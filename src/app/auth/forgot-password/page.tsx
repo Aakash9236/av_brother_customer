@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
       </p>
 
       {sent ? (
-        <div className="mt-6 border border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-900">
+        <div className="mt-6 rounded-xl border border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-900">
           If an account exists for <strong>{email}</strong>, a reset OTP has been sent.
           <div className="mt-4">
             <Link

@@ -86,13 +86,13 @@ export default function OrderDetailPage() {
             Placed on {new Date(order.createdAt).toLocaleString('en-IN')} · {order.paymentMethod} ({order.paymentStatus})
           </p>
         </div>
-        <span className="bg-brand-100 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-brand-800">
+        <span className="rounded-md bg-brand-100 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-brand-800">
           {order.status}
         </span>
       </div>
 
       {/* Items */}
-      <div className="mt-8 border border-line-subtle bg-white p-6">
+      <div className="mt-8 rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
         <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary">Items</h2>
         <div className="mt-4 divide-y divide-line-subtle text-sm">
           {order.items.map((item) => (
@@ -131,7 +131,7 @@ export default function OrderDetailPage() {
 
       {/* Timeline & Shipments */}
       <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="border border-line-subtle bg-white p-6">
+        <div className="rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary">Order Timeline</h2>
           <ul className="mt-4 space-y-3 text-xs">
             {order.timeline.map((t) => (
@@ -144,7 +144,7 @@ export default function OrderDetailPage() {
           </ul>
         </div>
 
-        <div className="border border-line-subtle bg-white p-6">
+        <div className="rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary">Actions</h2>
           <div className="mt-4 space-y-4">
             {canCancel && (
@@ -157,7 +157,7 @@ export default function OrderDetailPage() {
                 <select
                   value={returnReason}
                   onChange={(e) => setReturnReason(e.target.value)}
-                  className="w-full border border-line-default px-3 py-2 text-xs"
+                  className="w-full rounded-md border border-line-default px-3 py-2 text-xs"
                 >
                   <option value="Size / Fit Issue">Size / Fit Issue</option>
                   <option value="Quality / Defect">Quality / Defect</option>

@@ -75,12 +75,12 @@ export default function AddressesPage() {
             <p className="text-sm text-ink-secondary">Loading addresses...</p>
           ) : addresses && addresses.length > 0 ? (
             addresses.map((addr) => (
-              <div key={addr.id} className="flex items-start justify-between border border-line-subtle bg-white p-5">
+              <div key={addr.id} className="flex items-start justify-between rounded-xl border border-line-subtle bg-white p-5 shadow-xs">
                 <div className="text-sm">
                   <p className="font-semibold text-ink-primary">
                     {addr.fullName} · {addr.phone}
                     {addr.isDefault && (
-                      <span className="ml-2 bg-brand-100 px-2 py-0.5 text-[10px] uppercase tracking-wider text-brand-700">
+                      <span className="ml-2 rounded-md bg-brand-100 px-2 py-0.5 text-[10px] uppercase tracking-wider text-brand-700">
                         Default
                       </span>
                     )}
@@ -116,7 +116,7 @@ export default function AddressesPage() {
             e.preventDefault();
             addAddress.mutate();
           }}
-          className="space-y-3 border border-line-subtle bg-white p-6 lg:col-span-5"
+          className="space-y-3 rounded-xl border border-line-subtle bg-white p-6 shadow-xs lg:col-span-5"
         >
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary">
             Add New Address

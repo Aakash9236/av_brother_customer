@@ -32,11 +32,11 @@ export function Footer() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Join our private list (email)"
               aria-label="Newsletter email"
-              className="flex-1 border border-brand-700 bg-white/5 px-3.5 py-2.5 text-xs text-white placeholder:text-brand-200/60 focus:border-brand-300 focus:outline-none"
+              className="flex-1 rounded-l-md border border-brand-700 bg-white/5 px-3.5 py-2.5 text-xs text-white placeholder:text-brand-200/60 focus:border-brand-300 focus:outline-none"
             />
             <button
               type="submit"
-              className="bg-brand-300 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-brand-900 transition-colors hover:bg-brand-200"
+              className="rounded-r-md bg-brand-300 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-brand-900 transition-colors hover:bg-brand-200"
             >
               Join
             </button>

@@ -3,9 +3,12 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { api } from '@/lib/api';
+import { LUXURY_EASE, SNAPPY_SPRING } from '@/lib/motion';
 import { ProductCard, ProductCardData } from '@/components/ProductCard';
+import { ProductCardSkeleton } from '@/components/av-ui';
 
 interface CategoryNode {
   id: string;
@@ -143,14 +146,14 @@ function ProductsCatalogContent() {
             }}
             placeholder="Search garments..."
             aria-label="Search garments"
-            className="col-span-2 min-h-[40px] w-full border border-line-default bg-white px-3.5 py-2 text-xs focus:border-brand-900 focus:outline-none sm:w-52"
+            className="col-span-2 min-h-[40px] w-full rounded-md border border-line-default bg-white px-3.5 py-2 text-xs focus:border-brand-900 focus:outline-none sm:w-52"
           />
 
           <select
             value={category}
             onChange={(e) => updateUrl({ category: e.target.value, page: 1 })}
             aria-label="Filter by category"
-            className="min-h-[40px] border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
+            className="min-h-[40px] rounded-md border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
           >
             <option value="">All Categories</option>
             {flatCategories.map((c) => (
@@ -162,7 +165,7 @@ function ProductsCatalogContent() {
             value={size}
             onChange={(e) => updateUrl({ size: e.target.value, page: 1 })}
             aria-label="Filter by size"
-            className="min-h-[40px] border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
+            className="min-h-[40px] rounded-md border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
           >
             <option value="">All Sizes</option>
             {(sizeAttr?.values ?? ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((v) => ({ id: v, value: v }))).map((s) => (
@@ -175,7 +178,7 @@ function ProductsCatalogContent() {
               value={color}
               onChange={(e) => updateUrl({ color: e.target.value, page: 1 })}
               aria-label="Filter by color"
-              className="min-h-[40px] border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
+              className="min-h-[40px] rounded-md border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
             >
               <option value="">All Colors</option>
               {colorAttr.values.map((c) => (
@@ -184,7 +187,7 @@ function ProductsCatalogContent() {
             </select>
           )}
 
-          <label className="flex cursor-pointer items-center gap-2 border border-line-default bg-white px-3 py-2 text-xs">
+          <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line-default bg-white px-3 py-2 text-xs">
             <input
               type="checkbox"
               checked={inStock}
@@ -198,7 +201,7 @@ function ProductsCatalogContent() {
           value={sort}
           onChange={(e) => updateUrl({ sort: e.target.value, page: 1 })}
           aria-label="Sort products"
-          className="min-h-[40px] border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
+          className="min-h-[40px] rounded-md border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
         >
           <option value="newest">Sort: Newest</option>
           <option value="popular">Sort: Popular</option>
@@ -207,41 +210,67 @@ function ProductsCatalogContent() {
         </select>
       </div>
 
-      {/* Active Filter Chips */}
+      {/* Active Filter Chips — Snappy Timing */}
       {hasFilters && (
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          {category && (
-            <button
-              onClick={() => updateUrl({ category: null, page: 1 })}
-              className="inline-flex items-center gap-1 bg-surface-secondary px-3 py-1 text-xs text-ink-primary"
-            >
-              Category: {category} <X className="h-3 w-3" />
-            </button>
-          )}
-          {size && (
-            <button
-              onClick={() => updateUrl({ size: null, page: 1 })}
-              className="inline-flex items-center gap-1 bg-surface-secondary px-3 py-1 text-xs text-ink-primary"
-            >
-              Size: {size} <X className="h-3 w-3" />
-            </button>
-          )}
-          {color && (
-            <button
-              onClick={() => updateUrl({ color: null, page: 1 })}
-              className="inline-flex items-center gap-1 bg-surface-secondary px-3 py-1 text-xs text-ink-primary"
-            >
-              Color: {color} <X className="h-3 w-3" />
-            </button>
-          )}
-          {q && (
-            <button
-              onClick={() => updateUrl({ q: null, page: 1 })}
-              className="inline-flex items-center gap-1 bg-surface-secondary px-3 py-1 text-xs text-ink-primary"
-            >
-              Search: &ldquo;{q}&rdquo; <X className="h-3 w-3" />
-            </button>
-          )}
+          <AnimatePresence mode="popLayout">
+            {category && (
+              <motion.button
+                key="chip-cat"
+                layout
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={SNAPPY_SPRING}
+                onClick={() => updateUrl({ category: null, page: 1 })}
+                className="inline-flex items-center gap-1 rounded-md bg-surface-secondary px-3 py-1.5 text-xs text-ink-primary transition-colors hover:bg-brand-100"
+              >
+                Category: {category} <X className="h-3 w-3" />
+              </motion.button>
+            )}
+            {size && (
+              <motion.button
+                key="chip-size"
+                layout
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={SNAPPY_SPRING}
+                onClick={() => updateUrl({ size: null, page: 1 })}
+                className="inline-flex items-center gap-1 rounded-md bg-surface-secondary px-3 py-1.5 text-xs text-ink-primary transition-colors hover:bg-brand-100"
+              >
+                Size: {size} <X className="h-3 w-3" />
+              </motion.button>
+            )}
+            {color && (
+              <motion.button
+                key="chip-color"
+                layout
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={SNAPPY_SPRING}
+                onClick={() => updateUrl({ color: null, page: 1 })}
+                className="inline-flex items-center gap-1 rounded-md bg-surface-secondary px-3 py-1.5 text-xs text-ink-primary transition-colors hover:bg-brand-100"
+              >
+                Color: {color} <X className="h-3 w-3" />
+              </motion.button>
+            )}
+            {q && (
+              <motion.button
+                key="chip-q"
+                layout
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={SNAPPY_SPRING}
+                onClick={() => updateUrl({ q: null, page: 1 })}
+                className="inline-flex items-center gap-1 rounded-md bg-surface-secondary px-3 py-1.5 text-xs text-ink-primary transition-colors hover:bg-brand-100"
+              >
+                Search: &ldquo;{q}&rdquo; <X className="h-3 w-3" />
+              </motion.button>
+            )}
+          </AnimatePresence>
           <button onClick={clearAll} className="ml-2 text-xs font-medium text-brand-600 underline">
             Clear All
           </button>
@@ -249,20 +278,23 @@ function ProductsCatalogContent() {
       )}
 
       {isLoading ? (
-        <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <div key={i} className="space-y-3">
-              <div className="aspect-[3/4] animate-pulse bg-surface-secondary" />
-              <div className="h-3 w-2/3 animate-pulse bg-surface-secondary" />
-              <div className="h-3 w-1/3 animate-pulse bg-surface-secondary" />
-            </div>
+            <ProductCardSkeleton key={i} />
           ))}
         </div>
       ) : catalog?.data && catalog.data.length > 0 ? (
         <>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-            {catalog.data.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4">
+            {catalog.data.map((product, idx) => (
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.28), ease: LUXURY_EASE }}
+              >
+                <ProductCard product={product} />
+              </motion.div>
             ))}
           </div>
 
@@ -271,7 +303,7 @@ function ProductsCatalogContent() {
               <button
                 disabled={page <= 1}
                 onClick={() => updateUrl({ page: page - 1 })}
-                className="border border-line-default px-5 py-2.5 text-xs uppercase tracking-wider disabled:opacity-40"
+                className="rounded-md border border-line-default bg-white px-5 py-2.5 text-xs uppercase tracking-wider transition-colors hover:border-brand-900 disabled:opacity-40"
               >
                 Previous
               </button>
@@ -281,7 +313,7 @@ function ProductsCatalogContent() {
               <button
                 disabled={page >= catalog.meta.totalPages}
                 onClick={() => updateUrl({ page: page + 1 })}
-                className="border border-line-default px-5 py-2.5 text-xs uppercase tracking-wider disabled:opacity-40"
+                className="rounded-md border border-line-default bg-white px-5 py-2.5 text-xs uppercase tracking-wider transition-colors hover:border-brand-900 disabled:opacity-40"
               >
                 Next
               </button>
@@ -289,11 +321,11 @@ function ProductsCatalogContent() {
           )}
         </>
       ) : (
-        <div className="py-20 text-center">
+        <div className="rounded-xl border border-line-subtle bg-white py-20 text-center">
           <p className="font-display text-xl text-ink-primary">No garments match your filters</p>
           <button
             onClick={clearAll}
-            className="mt-4 border border-brand-700 px-6 py-2.5 text-xs uppercase tracking-wider text-brand-700"
+            className="mt-4 rounded-md border border-brand-700 px-6 py-2.5 text-xs uppercase tracking-wider text-brand-700 transition-colors hover:bg-brand-100"
           >
             Reset Filters
           </button>

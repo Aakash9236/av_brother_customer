@@ -36,7 +36,7 @@ function ResetPasswordContent() {
   return (
     <div className="mx-auto max-w-md px-6 py-20">
       <h1 className="font-display text-3xl font-semibold text-ink-primary">Set New Password</h1>
-      {error && <div className="mt-4 border border-red-300 bg-red-50 p-3 text-xs text-red-700">{error}</div>}
+      {error && <div className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-xs text-red-700">{error}</div>}
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Input label="6-Digit OTP" required maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)} />

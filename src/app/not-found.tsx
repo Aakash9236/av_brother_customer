@@ -17,13 +17,13 @@ export default function NotFoundPage() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
           href="/"
-          className="bg-brand-900 px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-brand-700"
+          className="rounded-md bg-brand-900 px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-brand-700"
         >
           Return Home
         </Link>
         <Link
           href="/products"
-          className="border border-line-default bg-white px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink-primary hover:border-brand-900"
+          className="rounded-md border border-line-default bg-white px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink-primary transition-colors hover:border-brand-900"
         >
           Browse Catalog
         </Link>

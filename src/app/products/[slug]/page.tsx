@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Truck, ShieldCheck, Heart, Ruler, Star, ZoomIn } from 'lucide-react';
 import { api, formatINR } from '@/lib/api';
+import { BOUNCE_SPRING, LUXURY_EASE, SNAPPY_SPRING, useCartFlyStore } from '@/lib/motion';
 import { useCartStore } from '@/store/cart';
 import { useToastStore } from '@/store/toast';
 import { ProductCard, ProductCardData } from '@/components/ProductCard';
@@ -55,6 +57,7 @@ export default function ProductDetailPage() {
   const qc = useQueryClient();
   const addItem = useCartStore((s) => s.addItem);
   const showToast = useToastStore((s) => s.show);
+  const launchFly = useCartFlyStore((s) => s.launchFly);
 
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState<string | null>(null);
@@ -144,11 +147,11 @@ export default function ProductDetailPage() {
   if (isLoading) {
     return (
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-12 lg:grid-cols-12">
-        <div className="aspect-[3/4] animate-pulse bg-surface-secondary lg:col-span-7" />
+        <div className="aspect-[3/4] animate-pulse rounded-xl bg-surface-secondary lg:col-span-7" />
         <div className="space-y-4 lg:col-span-5">
-          <div className="h-8 w-3/4 animate-pulse bg-surface-secondary" />
-          <div className="h-6 w-1/3 animate-pulse bg-surface-secondary" />
-          <div className="h-32 w-full animate-pulse bg-surface-secondary" />
+          <div className="h-8 w-3/4 animate-pulse rounded-md bg-surface-secondary" />
+          <div className="h-6 w-1/3 animate-pulse rounded-md bg-surface-secondary" />
+          <div className="h-32 w-full animate-pulse rounded-xl bg-surface-secondary" />
         </div>
       </div>
     );
@@ -170,11 +173,14 @@ export default function ProductDetailPage() {
   const available = activeVariant?.inventory?.quantityAvailable ?? 0;
   const hasDiscount = activeVariant && activeVariant.sellingPricePaise < activeVariant.mrpPaise;
 
-  const handleAddToCart = async (goCheckout = false) => {
+  const handleAddToCart = async (goCheckout = false, triggerEl?: HTMLElement | null) => {
     if (!activeVariant) return;
     setAdding(true);
     try {
       await addItem(activeVariant.id, 1);
+      if (!goCheckout) {
+        launchFly(triggerEl ?? null, displayedImage);
+      }
       showToast(`${product.title} added to bag`, 'success');
       if (goCheckout) router.push('/checkout');
     } catch {
@@ -200,19 +206,26 @@ export default function ProductDetailPage() {
         <div className="lg:col-span-7">
           <div
             onClick={() => displayedImage && setZoomOpen(true)}
-            className="group relative aspect-[3/4] w-full cursor-zoom-in overflow-hidden bg-surface-secondary"
+            className="group relative aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-xl border border-line-subtle bg-surface-secondary shadow-sm"
           >
             {displayedImage ? (
-              <img
-                src={displayedImage}
-                alt={product.title}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-              />
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={displayedImage}
+                  initial={{ opacity: 0.4, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.4 }}
+                  transition={{ duration: 0.35, ease: LUXURY_EASE }}
+                  src={displayedImage}
+                  alt={product.title}
+                  className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                />
+              </AnimatePresence>
             ) : (
               <div className="flex h-full items-center justify-center font-display text-3xl text-ink-muted">AV</div>
             )}
             {displayedImage && (
-              <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 bg-surface-primary/90 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-primary">
+              <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-md bg-surface-primary/95 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-primary shadow-sm backdrop-blur-xs">
                 <ZoomIn className="h-3.5 w-3.5" /> Zoom
               </span>
             )}
@@ -221,15 +234,18 @@ export default function ProductDetailPage() {
           {gallery.length > 1 && (
             <div className="mt-4 grid grid-cols-4 gap-3">
               {gallery.map((img) => (
-                <button
+                <motion.button
                   key={img.id}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={SNAPPY_SPRING}
                   onClick={() => setActiveImage(img.url)}
-                  className={`aspect-[3/4] overflow-hidden border bg-surface-secondary ${
-                    displayedImage === img.url ? 'border-brand-900 ring-1 ring-brand-900' : 'border-transparent'
+                  className={`aspect-[3/4] overflow-hidden rounded-lg border bg-surface-secondary transition-all ${
+                    displayedImage === img.url ? 'border-brand-900 ring-2 ring-brand-900/20' : 'border-line-subtle opacity-80 hover:opacity-100'
                   }`}
                 >
                   <img src={img.url} alt={img.altText || product.title} className="h-full w-full object-cover" />
-                </button>
+                </motion.button>
               ))}
             </div>
           )}
@@ -278,12 +294,15 @@ export default function ProductDetailPage() {
                 const outOfStock = (variant.inventory?.quantityAvailable ?? 0) <= 0;
                 const colorAttr = variant.attributes.find((a) => a.attribute.slug === 'color');
                 return (
-                  <button
+                  <motion.button
                     key={variant.id}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scaleX: 1.04, scaleY: 0.93 }}
+                    transition={SNAPPY_SPRING}
                     onClick={() => setSelectedVariantId(variant.id)}
-                    className={`inline-flex items-center gap-2 border px-4 py-2.5 text-xs font-medium transition-colors ${
+                    className={`relative inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-xs font-medium transition-colors ${
                       isSelected
-                        ? 'border-brand-900 bg-brand-900 text-white'
+                        ? 'border-brand-900 bg-brand-900 text-white shadow-sm'
                         : 'border-line-default bg-white text-ink-primary hover:border-brand-700'
                     } ${outOfStock ? 'opacity-50 line-through' : ''}`}
                   >
@@ -294,7 +313,7 @@ export default function ProductDetailPage() {
                       />
                     )}
                     {variant.title}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -318,7 +337,7 @@ export default function ProductDetailPage() {
               <>
                 <div className="flex gap-3">
                   <Button
-                    onClick={() => handleAddToCart(false)}
+                    onClick={(e) => handleAddToCart(false, e.currentTarget)}
                     loading={adding}
                     disabled={!activeVariant}
                     className="flex-1"
@@ -326,13 +345,16 @@ export default function ProductDetailPage() {
                   >
                     Add to Bag
                   </Button>
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scaleX: 1.12, scaleY: 0.88 }}
+                    transition={BOUNCE_SPRING}
                     onClick={handleWishlist}
                     aria-label="Save to Wishlist"
-                    className="flex min-h-[48px] w-12 items-center justify-center border border-line-default bg-white text-ink-primary hover:border-brand-900"
+                    className="flex min-h-[48px] w-12 items-center justify-center rounded-md border border-line-default bg-white text-ink-primary transition-colors hover:border-brand-900"
                   >
                     <Heart className="h-5 w-5" strokeWidth={1.5} />
-                  </button>
+                  </motion.button>
                 </div>
                 <Button
                   variant="outline"
@@ -350,7 +372,7 @@ export default function ProductDetailPage() {
                   e.preventDefault();
                   subscribeBackInStock.mutate();
                 }}
-                className="space-y-2 border border-line-default bg-surface-secondary p-4"
+                className="space-y-2 rounded-xl border border-line-default bg-surface-secondary p-4"
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-ink-primary">
                   Notify Me When Back In Stock
@@ -362,7 +384,7 @@ export default function ProductDetailPage() {
                     value={alertEmail}
                     onChange={(e) => setAlertEmail(e.target.value)}
                     placeholder="Enter your email"
-                    className="flex-1 border border-line-default bg-white px-3 py-2 text-xs"
+                    className="flex-1 rounded-md border border-line-default bg-white px-3 py-2 text-xs"
                   />
                   <Button type="submit" size="sm" loading={subscribeBackInStock.isPending}>
                     Notify
@@ -388,7 +410,7 @@ export default function ProductDetailPage() {
           </div>
 
           {/* Pincode Delivery Estimator */}
-          <form onSubmit={handleCheckPincode} className="mt-6 border border-line-subtle bg-surface-secondary/50 p-4">
+          <form onSubmit={handleCheckPincode} className="mt-6 rounded-xl border border-line-subtle bg-surface-secondary/50 p-4">
             <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-primary">
               Check Delivery Availability
             </label>
@@ -400,7 +422,7 @@ export default function ProductDetailPage() {
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
                 placeholder="Enter 6-digit pincode (e.g. 400001)"
-                className="flex-1 border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
+                className="flex-1 rounded-md border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-900 focus:outline-none"
               />
               <Button type="submit" size="sm" variant="outline" loading={checkingPin}>
                 Check
@@ -451,7 +473,7 @@ export default function ProductDetailPage() {
             <p className="line-clamp-1 text-xs font-medium text-ink-primary">{product.title}</p>
             <p className="text-sm font-semibold text-ink-primary">{formatINR(activeVariant.sellingPricePaise)}</p>
           </div>
-          <Button onClick={() => handleAddToCart(false)} loading={adding} size="sm">
+          <Button onClick={(e) => handleAddToCart(false, e.currentTarget)} loading={adding} size="sm">
             Add to Bag
           </Button>
         </div>
@@ -470,16 +492,19 @@ export default function ProductDetailPage() {
                 e.preventDefault();
                 submitReview.mutate();
               }}
-              className="mt-6 space-y-4 border border-line-subtle bg-white p-5"
+              className="mt-6 space-y-4 rounded-xl border border-line-subtle bg-white p-5 shadow-xs"
             >
               <p className="text-xs font-semibold uppercase tracking-wider text-ink-primary">
                 Write a Review (Verified Purchasers)
               </p>
               <div className="flex items-center gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
-                  <button
+                  <motion.button
                     key={star}
                     type="button"
+                    whileHover={{ scale: 1.15 }}
+                    whileTap={{ scale: 0.85 }}
+                    transition={SNAPPY_SPRING}
                     onClick={() => setReviewRating(star)}
                     aria-label={`Rate ${star} stars`}
                     className="p-0.5"
@@ -489,21 +514,21 @@ export default function ProductDetailPage() {
                         star <= reviewRating ? 'fill-brand-500 text-brand-500' : 'text-line-default'
                       }`}
                     />
-                  </button>
+                  </motion.button>
                 ))}
               </div>
               <input
                 value={reviewTitle}
                 onChange={(e) => setReviewTitle(e.target.value)}
                 placeholder="Headline (optional)"
-                className="w-full border border-line-default px-3 py-2 text-xs"
+                className="w-full rounded-md border border-line-default px-3 py-2 text-xs"
               />
               <textarea
                 rows={3}
                 value={reviewBody}
                 onChange={(e) => setReviewBody(e.target.value)}
                 placeholder="Share fit, fabric quality, and styling notes..."
-                className="w-full border border-line-default px-3 py-2 text-xs"
+                className="w-full rounded-md border border-line-default px-3 py-2 text-xs"
               />
               <Button type="submit" size="sm" loading={submitReview.isPending}>
                 Submit Review
@@ -514,7 +539,7 @@ export default function ProductDetailPage() {
           <div className="space-y-4 lg:col-span-7">
             {product.reviews && product.reviews.length > 0 ? (
               product.reviews.map((rev) => (
-                <div key={rev.id} className="border border-line-subtle bg-white p-5">
+                <div key={rev.id} className="rounded-xl border border-line-subtle bg-white p-5 shadow-xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1">
                       {Array.from({ length: rev.rating }).map((_, idx) => (
@@ -555,7 +580,7 @@ export default function ProductDetailPage() {
       {/* Image Zoom Lightbox Modal */}
       <Modal open={zoomOpen} onClose={() => setZoomOpen(false)} title={product.title} maxWidth="max-w-3xl">
         {displayedImage && (
-          <img src={displayedImage} alt={product.title} className="max-h-[75vh] w-full object-contain" />
+          <img src={displayedImage} alt={product.title} className="max-h-[75vh] w-full rounded-lg object-contain" />
         )}
       </Modal>
 

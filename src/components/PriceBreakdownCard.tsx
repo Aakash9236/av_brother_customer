@@ -1,7 +1,9 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { formatINR } from '@/lib/api';
+import { BOUNCE_SPRING } from '@/lib/motion';
 import type { CartSummaryUI } from '@/store/cart';
 
 export function PriceBreakdownCard({
@@ -96,10 +98,16 @@ export function PriceBreakdownCard({
       </div>
 
       {totalSavings > 0 && (
-        <div className="flex items-center gap-2 rounded bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+        <motion.div
+          key={totalSavings}
+          initial={{ scale: 0.96, opacity: 0.85 }}
+          animate={{ scale: [0.96, 1.02, 1], opacity: 1 }}
+          transition={BOUNCE_SPRING}
+          className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800"
+        >
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
           <span>You will save {formatINR(totalSavings)} on this order</span>
-        </div>
+        </motion.div>
       )}
     </div>
   );

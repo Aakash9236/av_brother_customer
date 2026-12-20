@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { ERROR_SHAKE, LUXURY_EASE } from '@/lib/motion';
 import { useCartStore } from '@/store/cart';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -38,30 +40,45 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-6 py-20">
-      <h1 className="font-display text-3xl font-semibold text-ink-primary">Sign In</h1>
-      <p className="mt-2 text-sm text-ink-secondary">Access your AV Brothers account and orders.</p>
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: LUXURY_EASE }}
+        className="rounded-xl border border-line-subtle bg-white p-8 shadow-sm"
+      >
+        <h1 className="font-display text-3xl font-semibold text-ink-primary">Sign In</h1>
+        <p className="mt-2 text-sm text-ink-secondary">Access your AV Brothers account and orders.</p>
 
-      {error && <div className="mt-4 border border-red-300 bg-red-50 p-3 text-xs text-red-700">{error}</div>}
+        {error && (
+          <motion.div
+            key={error}
+            animate={ERROR_SHAKE}
+            className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-xs text-red-700"
+          >
+            {error}
+          </motion.div>
+        )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Input label="Password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <div className="text-right">
-          <Link href="/auth/forgot-password" className="text-xs text-brand-600 underline">
-            Forgot password?
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input label="Password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <div className="text-right">
+            <Link href="/auth/forgot-password" className="text-xs text-brand-600 underline">
+              Forgot password?
+            </Link>
+          </div>
+          <Button type="submit" loading={loading} className="w-full" size="lg">
+            Sign In
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-ink-secondary">
+          New to AV Brothers?{' '}
+          <Link href="/auth/register" className="font-medium text-brand-600 underline">
+            Create an account
           </Link>
-        </div>
-        <Button type="submit" loading={loading} className="w-full" size="lg">
-          Sign In
-        </Button>
-      </form>
-
-      <p className="mt-6 text-center text-sm text-ink-secondary">
-        New to AV Brothers?{' '}
-        <Link href="/auth/register" className="font-medium text-brand-600 underline">
-          Create an account
-        </Link>
-      </p>
+        </p>
+      </motion.div>
     </div>
   );
 }

@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { LUXURY_EASE, SNAPPY_SPRING } from '@/lib/motion';
 
 interface UserProfile {
   id: string;
@@ -30,7 +32,7 @@ export default function AccountPage() {
         <p className="mt-2 text-sm text-ink-secondary">Please sign in to view your orders, wishlist, and addresses.</p>
         <Link
           href="/auth/login"
-          className="mt-6 inline-block bg-brand-700 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white"
+          className="mt-6 inline-block rounded-md bg-brand-700 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-brand-900"
         >
           Sign In
         </Link>
@@ -53,29 +55,51 @@ export default function AccountPage() {
             localStorage.removeItem('av_access_token');
             router.push('/');
           }}
-          className="border border-line-default px-4 py-2 text-xs uppercase tracking-wider text-ink-secondary hover:border-brand-700"
+          className="rounded-md border border-line-default bg-white px-4 py-2 text-xs uppercase tracking-wider text-ink-secondary transition-colors hover:border-brand-700"
         >
           Sign Out
         </button>
       </div>
 
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/account/orders" className="border border-line-subtle bg-white p-6 hover:border-brand-700">
-          <h2 className="font-display text-xl font-semibold text-ink-primary">Orders</h2>
-          <p className="mt-2 text-sm text-ink-secondary">Track shipments, cancel, or request returns.</p>
-        </Link>
-        <Link href="/account/addresses" className="border border-line-subtle bg-white p-6 hover:border-brand-700">
-          <h2 className="font-display text-xl font-semibold text-ink-primary">Addresses</h2>
-          <p className="mt-2 text-sm text-ink-secondary">Manage your saved delivery locations.</p>
-        </Link>
-        <Link href="/account/wishlist" className="border border-line-subtle bg-white p-6 hover:border-brand-700">
-          <h2 className="font-display text-xl font-semibold text-ink-primary">Wishlist</h2>
-          <p className="mt-2 text-sm text-ink-secondary">Your saved pieces and curated favorites.</p>
-        </Link>
-        <Link href="/checkout" className="border border-line-subtle bg-white p-6 hover:border-brand-700">
-          <h2 className="font-display text-xl font-semibold text-ink-primary">Checkout</h2>
-          <p className="mt-2 text-sm text-ink-secondary">Complete your current order.</p>
-        </Link>
+        {[
+          {
+            href: '/account/orders',
+            title: 'Orders',
+            desc: 'Track shipments, cancel, or request returns.',
+          },
+          {
+            href: '/account/addresses',
+            title: 'Addresses',
+            desc: 'Manage your saved delivery locations.',
+          },
+          {
+            href: '/account/wishlist',
+            title: 'Wishlist',
+            desc: 'Your saved pieces and curated favorites.',
+          },
+          {
+            href: '/checkout',
+            title: 'Checkout',
+            desc: 'Complete your current order.',
+          },
+        ].map((card, idx) => (
+          <motion.div
+            key={card.href}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: idx * 0.05, ease: LUXURY_EASE }}
+            whileHover={{ y: -3 }}
+          >
+            <Link
+              href={card.href}
+              className="block h-full rounded-xl border border-line-subtle bg-white p-6 shadow-xs transition-all hover:border-brand-700 hover:shadow-md"
+            >
+              <h2 className="font-display text-xl font-semibold text-ink-primary">{card.title}</h2>
+              <p className="mt-2 text-sm text-ink-secondary">{card.desc}</p>
+            </Link>
+          </motion.div>
+        ))}
       </div>
     </div>
   );

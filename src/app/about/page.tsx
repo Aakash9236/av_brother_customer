@@ -21,7 +21,7 @@ export default function AboutPage() {
 
       {/* Leadership */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div className="border border-line-subtle bg-surface-secondary/60 p-6">
+        <div className="rounded-xl border border-line-subtle bg-surface-secondary/60 p-6 shadow-xs transition-all hover:shadow-md">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-500">
             <UserCheck className="h-4 w-4" /> CEO &amp; Founder
           </div>
@@ -34,7 +34,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="border border-line-subtle bg-surface-secondary/60 p-6">
+        <div className="rounded-xl border border-line-subtle bg-surface-secondary/60 p-6 shadow-xs transition-all hover:shadow-md">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-500">
             <UserCheck className="h-4 w-4" /> Senior Manager
           </div>
@@ -74,7 +74,7 @@ export default function AboutPage() {
       <div>
         <Link
           href="/contact"
-          className="inline-block bg-brand-900 px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-brand-700"
+          className="inline-block rounded-md bg-brand-900 px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-brand-700"
         >
           Contact Our Team
         </Link>

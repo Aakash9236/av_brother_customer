@@ -12,11 +12,11 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className="space-y-3">
-      <Skeleton className="aspect-[3/4] w-full rounded-none" />
-      <Skeleton className="h-3 w-1/3" />
-      <Skeleton className="h-4 w-4/5" />
-      <Skeleton className="h-4 w-1/4" />
+    <div className="space-y-3 rounded-xl border border-line-subtle bg-white p-2.5 sm:p-3">
+      <Skeleton className="aspect-[3/4] w-full rounded-lg" />
+      <Skeleton className="h-3 w-1/3 rounded-md" />
+      <Skeleton className="h-4 w-4/5 rounded-md" />
+      <Skeleton className="h-4 w-1/4 rounded-md" />
     </div>
   );
 }

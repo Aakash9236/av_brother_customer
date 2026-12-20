@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
 import { api, formatINR } from '@/lib/api';
+import { ERROR_SHAKE } from '@/lib/motion';
 import { useCartStore } from '@/store/cart';
 import { useToastStore } from '@/store/toast';
 import { Button } from '@/components/ui/Button';
@@ -167,7 +169,7 @@ export default function CheckoutPage() {
         </p>
         <Link
           href="/auth/login"
-          className="mt-6 inline-block bg-brand-700 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+          className="mt-6 inline-block rounded-md bg-brand-700 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-900"
         >
           Sign In
         </Link>
@@ -180,13 +182,19 @@ export default function CheckoutPage() {
       <h1 className="font-display text-3xl font-semibold text-ink-primary">Checkout</h1>
 
       {error && (
-        <div className="mt-4 border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+        <motion.div
+          key={error}
+          animate={ERROR_SHAKE}
+          className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          {error}
+        </motion.div>
       )}
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
           {/* Shipping Address */}
-          <div className="border border-line-subtle bg-white p-6">
+          <div className="rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-ink-primary">
                 1. Shipping Address
@@ -206,7 +214,7 @@ export default function CheckoutPage() {
                   e.preventDefault();
                   addAddressMutation.mutate();
                 }}
-                className="mt-4 grid grid-cols-1 gap-3 border border-line-subtle bg-surface-primary p-4 sm:grid-cols-2"
+                className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-line-subtle bg-surface-primary p-4 sm:grid-cols-2"
               >
                 <Input
                   label="Full Name"
@@ -259,8 +267,8 @@ export default function CheckoutPage() {
                 {addresses.map((addr) => (
                   <label
                     key={addr.id}
-                    className={`flex cursor-pointer items-start gap-3 border p-4 ${
-                      selectedAddressId === addr.id ? 'border-brand-700 bg-brand-50' : 'border-line-default'
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
+                      selectedAddressId === addr.id ? 'border-brand-700 bg-brand-50' : 'border-line-default hover:border-brand-300'
                     }`}
                   >
                     <input
@@ -291,12 +299,12 @@ export default function CheckoutPage() {
           </div>
 
           {/* Payment Method */}
-          <div className="border border-line-subtle bg-white p-6">
+          <div className="rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
             <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-ink-primary">
               2. Payment Method
             </h2>
             <div className="mt-4 space-y-3">
-              <label className="flex cursor-pointer items-center gap-3 border border-line-default p-4 text-sm">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-line-default p-4 text-sm transition-colors hover:border-brand-300">
                 <input
                   type="radio"
                   name="payment"
@@ -305,7 +313,7 @@ export default function CheckoutPage() {
                 />
                 <span>Online Payment (UPI, Cards, NetBanking via Razorpay)</span>
               </label>
-              <label className="flex cursor-pointer items-center gap-3 border border-line-default p-4 text-sm">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-line-default p-4 text-sm transition-colors hover:border-brand-300">
                 <input
                   type="radio"
                   name="payment"
@@ -320,7 +328,7 @@ export default function CheckoutPage() {
 
         {/* Order Summary */}
         <div className="lg:col-span-5">
-          <div className="border border-line-subtle bg-surface-secondary p-6">
+          <div className="rounded-xl border border-line-subtle bg-surface-secondary p-6 shadow-xs">
             <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-ink-primary">
               Order Summary
             </h2>

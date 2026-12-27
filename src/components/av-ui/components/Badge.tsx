@@ -4,12 +4,12 @@ import { clsx } from 'clsx';
 export type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'brand';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  default: 'bg-slate-100 text-slate-700 border-slate-200',
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  warning: 'bg-amber-50 text-amber-800 border-amber-200',
+  default: 'bg-[#ECE7F6] text-[#4B5A6E] border-[#DCD3EF]',
+  success: 'bg-[#E3EFF9] text-[#25425C] border-[#C5DFEF]',
+  warning: 'bg-[#FCE6DA] text-[#9C3B22] border-[#F8CBB6]',
   danger: 'bg-red-50 text-red-700 border-red-200',
-  info: 'bg-blue-50 text-blue-700 border-blue-200',
-  brand: 'bg-[#F3EFE8] text-[#8C6B32] border-[#E8E0D4]',
+  info: 'bg-[#F2F7FC] text-[#355B7A] border-[#C5DFEF]',
+  brand: 'bg-[#FDFCFF] text-[#25425C] border-[#E3DCF2]',
 };
 
 export function Badge({

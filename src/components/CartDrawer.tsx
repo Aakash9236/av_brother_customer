@@ -61,7 +61,7 @@ export function CartDrawer() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: LUXURY_EASE }}
             onClick={closeDrawer}
-            className="fixed inset-0 bg-black/50 backdrop-blur-[3px]"
+            className="fixed inset-0 bg-[#122030]/45 backdrop-blur-[4px]"
           />
 
           <motion.div
@@ -69,9 +69,9 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={LUXURY_SPRING}
-            className="relative z-10 flex h-full w-full max-w-md flex-col rounded-l-2xl bg-surface-primary shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-md flex-col rounded-l-2xl border-l border-line-subtle bg-surface-primary shadow-atelier"
           >
-            <div className="flex items-center justify-between border-b border-line-subtle px-6 py-4">
+            <div className="flex items-center justify-between border-b border-line-subtle bg-surface-card/75 px-6 py-4 backdrop-blur-sm">
               <h2 className="font-display text-lg font-semibold text-ink-primary">
                 Your Bag ({cart?.itemCount ?? 0})
               </h2>
@@ -81,15 +81,15 @@ export function CartDrawer() {
                 transition={SNAPPY_SPRING}
                 onClick={closeDrawer}
                 aria-label="Close Cart"
-                className="rounded-md p-1.5 text-ink-secondary hover:bg-surface-secondary hover:text-ink-primary"
+                className="rounded-lg p-1.5 text-ink-secondary hover:bg-brand-100/70 hover:text-ink-primary"
               >
                 <X className="h-5 w-5" />
               </motion.button>
             </div>
 
             {cart && cart.items.length > 0 && (
-              <div className="border-b border-line-subtle bg-surface-secondary/70 px-6 py-3">
-                <p className="text-[11px] font-medium text-ink-secondary">
+              <div className="border-b border-line-subtle bg-gradient-to-r from-brand-50/90 via-surface-secondary/75 to-peach-50/80 px-6 py-3">
+                <p className="text-[11px] font-medium text-brand-700">
                   {remainingForFreeShipping === 0
                     ? 'You have unlocked complimentary Pan-India shipping!'
                     : `Add ${formatINR(remainingForFreeShipping)} more for complimentary shipping`}
@@ -99,7 +99,7 @@ export function CartDrawer() {
                     initial={{ width: 0 }}
                     animate={{ width: `${progressPct}%` }}
                     transition={{ duration: 0.45, ease: LUXURY_EASE }}
-                    className="h-full rounded-full bg-brand-700"
+                    className="h-full rounded-full bg-gradient-to-r from-brand-400 via-brand-600 to-peach-400"
                   />
                 </div>
               </div>
@@ -141,7 +141,7 @@ export function CartDrawer() {
                           delay: Math.min(idx * 0.04, 0.2),
                           ease: LUXURY_EASE,
                         }}
-                        className="flex gap-4 rounded-xl border border-line-subtle bg-white p-3"
+                        className="flex gap-4 overflow-hidden rounded-2xl border border-line-subtle bg-surface-card p-3 shadow-xs"
                       >
                         <div className="h-24 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-surface-secondary">
                           {item.imageUrl ? (
@@ -213,12 +213,12 @@ export function CartDrawer() {
                     initial={{ scale: 0.94, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={SNAPPY_SPRING}
-                    className="mb-4 flex items-center justify-between rounded-md border border-brand-200 bg-brand-100 px-3 py-2 text-xs"
+                    className="mb-4 flex items-center justify-between rounded-xl border border-brand-200 bg-brand-100 px-3 py-2 text-xs"
                   >
                     <span>
                       Coupon <strong>{cart.couponCode}</strong> applied
                     </span>
-                    <button onClick={removeCoupon} className="text-red-700 underline">
+                    <button onClick={removeCoupon} className="text-peach-600 underline">
                       Remove
                     </button>
                   </motion.div>
@@ -230,23 +230,25 @@ export function CartDrawer() {
                       className="flex gap-2"
                     >
                       <input
+                        id="drawer-coupon-input"
+                        name="couponCode"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
                         placeholder="Coupon code (e.g. WELCOME10)"
                         aria-label="Coupon code"
-                        className="flex-1 rounded-md border border-line-default bg-white px-3 py-2 text-xs focus:border-brand-700 focus:outline-none"
+                        className="flex-1 rounded-lg border border-line-default bg-surface-card px-3 py-2 text-xs focus:border-brand-600 focus:outline-none"
                       />
                       <motion.button
                         whileTap={{ scaleX: 1.03, scaleY: 0.94 }}
                         transition={SNAPPY_SPRING}
                         type="submit"
                         disabled={isLoading || !couponInput.trim()}
-                        className="rounded-md bg-brand-900 px-4 py-2 text-xs font-medium uppercase tracking-wider text-white disabled:opacity-50"
+                        className="rounded-lg bg-brand-700 px-4 py-2 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-brand-900 disabled:opacity-50"
                       >
                         Apply
                       </motion.button>
                     </motion.div>
-                    {couponError && <p className="mt-1 text-xs text-red-700">{couponError}</p>}
+                    {couponError && <p className="mt-1 text-xs text-peach-600">{couponError}</p>}
                   </form>
                 )}
 
@@ -256,14 +258,14 @@ export function CartDrawer() {
                   <Link
                     href="/cart"
                     onClick={closeDrawer}
-                    className="rounded-md border border-brand-700 py-3.5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-brand-700 transition-colors hover:bg-brand-100"
+                    className="rounded-xl border border-brand-700 py-3.5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-brand-700 transition-colors hover:bg-brand-100"
                   >
                     View Bag
                   </Link>
                   <Link
                     href="/checkout"
                     onClick={closeDrawer}
-                    className="rounded-md bg-brand-700 py-3.5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-ink-inverse transition-colors hover:bg-brand-900"
+                    className="rounded-xl bg-brand-700 py-3.5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-ink-inverse transition-colors hover:bg-brand-900"
                   >
                     Checkout
                   </Link>

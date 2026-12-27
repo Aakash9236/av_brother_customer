@@ -11,7 +11,7 @@ export function ToastContainer() {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-[60] flex max-w-sm flex-col gap-2"
+      className="fixed bottom-20 right-4 z-[60] flex max-w-sm flex-col gap-2 sm:right-5 lg:bottom-5"
     >
       <AnimatePresence mode="popLayout">
         {toasts.map((t) => (
@@ -43,12 +43,12 @@ export function ToastContainer() {
             }
             exit={{ opacity: 0, x: 24, scale: 0.94 }}
             transition={{ duration: 0.34, ease: LUXURY_EASE }}
-            className={`flex items-center gap-3 rounded-lg border px-4 py-3 text-xs font-medium shadow-xl ${
+            className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-xs font-medium shadow-atelier backdrop-blur-md ${
               t.type === 'success'
-                ? 'border-emerald-700 bg-brand-900 text-white'
+                ? 'border-brand-300/40 bg-brand-900/95 text-ink-inverse'
                 : t.type === 'error'
-                  ? 'border-red-700 bg-red-900 text-white'
-                  : 'border-line-default bg-white text-ink-primary'
+                  ? 'border-peach-400 bg-red-900/95 text-white'
+                  : 'border-brand-200 bg-surface-card/95 text-ink-primary'
             }`}
           >
             {t.type === 'success' && (
@@ -57,11 +57,11 @@ export function ToastContainer() {
                 animate={{ scale: [0.5, 1.25, 1], rotate: 0 }}
                 transition={SNAPPY_SPRING}
               >
-                <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-peach-300" />
               </motion.span>
             )}
-            {t.type === 'error' && <AlertCircle className="h-4 w-4 flex-shrink-0 text-red-300" />}
-            {t.type === 'info' && <Info className="h-4 w-4 flex-shrink-0 text-brand-500" />}
+            {t.type === 'error' && <AlertCircle className="h-4 w-4 flex-shrink-0 text-peach-200" />}
+            {t.type === 'info' && <Info className="h-4 w-4 flex-shrink-0 text-brand-600" />}
             <span className="flex-1">{t.message}</span>
             <button
               onClick={() => dismiss(t.id)}

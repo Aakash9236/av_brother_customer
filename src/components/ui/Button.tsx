@@ -13,9 +13,9 @@ interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'ref'> {
 }
 
 const variantStyles: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary: 'bg-brand-700 text-ink-inverse hover:bg-brand-900 shadow-xs hover:shadow-sm',
-  secondary: 'bg-brand-900 text-ink-inverse hover:bg-brand-800 shadow-xs hover:shadow-sm',
-  outline: 'border border-brand-700 text-brand-700 bg-transparent hover:bg-brand-100',
+  primary: 'bg-brand-700 text-ink-inverse hover:bg-brand-900 shadow-powderGlow',
+  secondary: 'bg-peach-300 text-brand-900 hover:bg-peach-200 border border-peach-400/50 shadow-peachGlow',
+  outline: 'border border-brand-500/60 text-brand-700 bg-surface-card/80 hover:bg-brand-50 hover:border-brand-700',
   ghost: 'text-ink-primary hover:bg-surface-secondary',
   danger: 'bg-red-700 text-white hover:bg-red-800 shadow-xs',
 };
@@ -34,10 +34,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <motion.button
         ref={ref}
         disabled={isDisabled}
-        whileHover={isDisabled ? undefined : { y: -1 }}
+        whileHover={isDisabled ? undefined : { y: -1.5 }}
         whileTap={isDisabled ? undefined : { scaleX: 1.03, scaleY: 0.94 }}
         transition={SNAPPY_SPRING}
-        className={`inline-flex items-center justify-center gap-2 rounded-md font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
         {...props}
       >
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}

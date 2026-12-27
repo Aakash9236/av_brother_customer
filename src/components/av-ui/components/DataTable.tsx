@@ -144,11 +144,11 @@ export function DataTable<T>({
   const selectedRows = data.filter((r) => selectedIds.has(getRowId(r)));
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white shadow-xs">
+    <div className="rounded-2xl border border-line-subtle bg-surface-card shadow-xs">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle px-4 py-3">
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
           <input
             type="search"
             value={query}
@@ -157,7 +157,7 @@ export function DataTable<T>({
               setPage(1);
             }}
             placeholder={searchPlaceholder}
-            className="w-full rounded-md border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-line-default bg-surface-primary py-1.5 pl-9 pr-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:bg-surface-card focus:outline-none"
           />
         </div>
 
@@ -210,7 +210,7 @@ export function DataTable<T>({
 
       {/* Bulk Action Bar */}
       {bulkActions && selectedRows.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/70 px-4 py-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-peach-200 bg-peach-50/80 px-4 py-2 text-xs">
           <span className="font-semibold text-slate-900">
             {selectedRows.length} selected
           </span>
@@ -224,7 +224,7 @@ export function DataTable<T>({
                   'rounded px-2.5 py-1 font-medium',
                   act.variant === 'danger'
                     ? 'bg-red-600 text-white hover:bg-red-700'
-                    : 'bg-slate-900 text-white hover:bg-slate-800',
+                    : 'bg-brand-900 text-white hover:bg-brand-700',
                 )}
               >
                 {act.label}

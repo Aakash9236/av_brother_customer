@@ -35,23 +35,26 @@ function ResetPasswordContent() {
 
   return (
     <div className="mx-auto max-w-md px-6 py-20">
-      <h1 className="font-display text-3xl font-semibold text-ink-primary">Set New Password</h1>
-      {error && <div className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-xs text-red-700">{error}</div>}
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Input label="6-Digit OTP" required maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)} />
-        <Input
-          label="New Password"
-          type="password"
-          required
-          minLength={8}
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-        />
-        <Button type="submit" loading={loading} className="w-full">
-          Update Password
-        </Button>
-      </form>
+      <div className="av-glass-surface rounded-2xl border border-line-subtle p-8 shadow-atelier">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600">Verification</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold text-ink-primary">Set New Password</h1>
+        {error && <div className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-700">{error}</div>}
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input label="6-Digit OTP" required maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)} />
+          <Input
+            label="New Password"
+            type="password"
+            required
+            minLength={8}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          />
+          <Button type="submit" loading={loading} className="w-full" size="lg">
+            Update Password
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

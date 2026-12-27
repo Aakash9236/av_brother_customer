@@ -1,6 +1,16 @@
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="64" height="64" rx="14" fill="#0F0E0C"/>
-  <path d="M8 50L24.5 12H30.5L40 34.5H33.5L27.5 19.5L15 50H8Z" fill="#FAF8F4"/>
-  <path d="M18.5 36.5H29.5L27.8 41H16.8L18.5 36.5Z" fill="#C5A059"/>
-  <path d="M27.5 29.5H34L40.5 44.5L50.5 12H57L43.5 52H37.5L27.5 29.5Z" fill="#C5A059"/>
+  <defs>
+    <linearGradient id="avBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B3146"/>
+      <stop offset="100%" stop-color="#122030"/>
+    </linearGradient>
+    <linearGradient id="avAccent" x1="16" y1="12" x2="57" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9DC5E2"/>
+      <stop offset="100%" stop-color="#F4AD8E"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#avBg)"/>
+  <path d="M8 50L24.5 12H30.5L40 34.5H33.5L27.5 19.5L15 50H8Z" fill="#F6F3FC"/>
+  <path d="M18.5 36.5H29.5L27.8 41H16.8L18.5 36.5Z" fill="#F4AD8E"/>
+  <path d="M27.5 29.5H34L40.5 44.5L50.5 12H57L43.5 52H37.5L27.5 29.5Z" fill="url(#avAccent)"/>
 </svg>

@@ -5,7 +5,7 @@ export default function NotFoundPage() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-6 py-20 text-center">
       <AvLogo variant="mark" size="lg" theme="dark" />
-      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.22em] text-brand-500">
+      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">
         404 · Page Not Found
       </p>
       <h1 className="mt-2 font-display text-3xl font-semibold text-ink-primary sm:text-4xl">
@@ -23,7 +23,7 @@ export default function NotFoundPage() {
         </Link>
         <Link
           href="/products"
-          className="rounded-md border border-line-default bg-white px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink-primary transition-colors hover:border-brand-900"
+          className="rounded-lg border border-line-default bg-surface-card px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink-primary transition-colors hover:border-brand-500"
         >
           Browse Catalog
         </Link>

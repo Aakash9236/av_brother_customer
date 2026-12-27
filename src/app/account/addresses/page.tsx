@@ -67,20 +67,25 @@ export default function AddressesPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="font-display text-3xl font-semibold text-ink-primary">Address Book</h1>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Client Delivery</p>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-ink-primary">Address Book</h1>
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           {isLoading ? (
-            <p className="text-sm text-ink-secondary">Loading addresses...</p>
+            <div className="space-y-4">
+              {[1, 2].map((i) => (
+                <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface-secondary" />
+              ))}
+            </div>
           ) : addresses && addresses.length > 0 ? (
             addresses.map((addr) => (
-              <div key={addr.id} className="flex items-start justify-between rounded-xl border border-line-subtle bg-white p-5 shadow-xs">
+              <div key={addr.id} className="flex items-start justify-between rounded-2xl border border-line-subtle bg-surface-card p-5 shadow-xs">
                 <div className="text-sm">
                   <p className="font-semibold text-ink-primary">
                     {addr.fullName} · {addr.phone}
                     {addr.isDefault && (
-                      <span className="ml-2 rounded-md bg-brand-100 px-2 py-0.5 text-[10px] uppercase tracking-wider text-brand-700">
+                      <span className="ml-2 rounded-full bg-brand-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-800">
                         Default
                       </span>
                     )}
@@ -91,7 +96,7 @@ export default function AddressesPage() {
                   {!addr.isDefault && (
                     <button
                       onClick={() => setDefault.mutate(addr.id)}
-                      className="mt-2 text-xs text-brand-600 underline"
+                      className="mt-2 text-xs font-medium text-brand-600 underline"
                     >
                       Set as Default
                     </button>
@@ -100,14 +105,16 @@ export default function AddressesPage() {
                 <button
                   onClick={() => deleteAddress.mutate(addr.id)}
                   aria-label="Delete address"
-                  className="text-ink-muted hover:text-red-700"
+                  className="text-ink-muted transition-colors hover:text-red-700"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             ))
           ) : (
-            <p className="text-sm text-ink-secondary">No saved addresses yet.</p>
+            <div className="rounded-2xl border border-line-subtle av-glass-surface p-8 text-center text-sm text-ink-secondary shadow-xs">
+              No saved delivery addresses yet. Add your first shipping address using the form alongside.
+            </div>
           )}
         </div>
 
@@ -116,7 +123,7 @@ export default function AddressesPage() {
             e.preventDefault();
             addAddress.mutate();
           }}
-          className="space-y-3 rounded-xl border border-line-subtle bg-white p-6 shadow-xs lg:col-span-5"
+          className="space-y-3 rounded-2xl border border-line-subtle av-glass-surface p-6 shadow-xs lg:col-span-5"
         >
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary">
             Add New Address

@@ -123,8 +123,8 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-md px-6 py-16">
-      <div className="rounded-xl border border-line-subtle bg-white p-8 shadow-sm">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-500">
+      <div className="rounded-2xl border border-line-subtle av-glass-surface p-8 shadow-atelier">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600">
           <ShieldCheck className="h-4 w-4" />
           Verified Account Onboarding
         </div>
@@ -147,7 +147,7 @@ export default function RegisterPage() {
           </motion.div>
         )}
         {info && (
-          <div className="mt-4 rounded-md border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-800">
+          <div className="mt-4 rounded-lg border border-brand-200 bg-brand-50 p-3 text-xs text-brand-800">
             {info}
           </div>
         )}
@@ -236,7 +236,7 @@ export default function RegisterPage() {
                     <div
                       key={c.label}
                       className={`flex items-center gap-1.5 text-[11px] transition-colors ${
-                        c.ok ? 'text-emerald-700' : 'text-ink-muted'
+                        c.ok ? 'text-brand-600 font-medium' : 'text-ink-muted'
                       }`}
                     >
                       <CheckCircle2 className="h-3 w-3 shrink-0" />

@@ -11,8 +11,8 @@ export interface TrendPoint {
 export function AreaTrendChart({
   data,
   height = 200,
-  strokeColor = '#8C6B32',
-  fillColor = 'rgba(197, 160, 89, 0.18)',
+  strokeColor = '#355B7A',
+  fillColor = 'rgba(157, 197, 226, 0.24)',
 }: {
   data: TrendPoint[];
   height?: number;
@@ -69,7 +69,7 @@ export function AreaTrendChart({
               cx={p.x}
               cy={p.y}
               r={hoverIdx === i ? 5.5 : 3.5}
-              fill={hoverIdx === i ? '#0F0E0C' : strokeColor}
+              fill={hoverIdx === i ? '#D66945' : strokeColor}
               stroke="#FFFFFF"
               strokeWidth="1.5"
             />
@@ -85,7 +85,7 @@ export function AreaTrendChart({
         ))}
       </svg>
       {hoverIdx !== null && pts[hoverIdx] && (
-        <div className="mt-1 flex items-center justify-between rounded bg-slate-900 px-3 py-1.5 text-xs text-white">
+        <div className="mt-1 flex items-center justify-between rounded-lg bg-brand-900 px-3 py-1.5 text-xs text-surface-primary">
           <span>{pts[hoverIdx]!.label}</span>
           <span className="font-mono font-semibold">
             {pts[hoverIdx]!.formattedValue ?? pts[hoverIdx]!.value}

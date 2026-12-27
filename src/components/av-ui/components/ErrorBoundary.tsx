@@ -24,18 +24,18 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto my-12 max-w-lg rounded-lg border border-red-200 bg-red-50/70 p-8 text-center">
-          <AlertTriangle className="mx-auto h-8 w-8 text-red-600" />
-          <h2 className="mt-3 text-base font-semibold text-slate-900">
+        <div className="mx-auto my-12 max-w-lg rounded-2xl border border-peach-200 bg-peach-50/90 p-8 text-center shadow-xs">
+          <AlertTriangle className="mx-auto h-8 w-8 text-peach-600" />
+          <h2 className="mt-3 text-base font-semibold text-ink-primary">
             {this.props.fallbackTitle || 'Something went wrong'}
           </h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-ink-secondary">
             {this.state.message || 'An unexpected rendering error occurred.'}
           </p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false, message: undefined })}
-            className="mt-5 inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-xs font-semibold text-ink-inverse transition-colors hover:bg-brand-900"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Try Again

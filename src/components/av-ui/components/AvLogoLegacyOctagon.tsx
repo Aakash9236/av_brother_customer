@@ -14,8 +14,8 @@ export function AvBrandMarkLegacy({
   className?: string;
 }) {
   const stroke =
-    theme === 'light' ? '#FAF8F4' : theme === 'gold' ? '#C5A059' : '#141210';
-  const accent = theme === 'gold' ? '#FAF8F4' : '#C5A059';
+    theme === 'light' ? '#F6F3FC' : theme === 'gold' ? '#EC8C67' : '#172230';
+  const accent = theme === 'gold' ? '#9DC5E2' : '#EC8C67';
 
   return (
     <svg

@@ -4,6 +4,7 @@ import { Providers } from '@/components/Providers';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
+import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { ErrorBoundary, SplashScreen } from '@/components/av-ui';
 
 export const metadata: Metadata = {
@@ -24,12 +25,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="flex min-h-screen flex-col font-sans" suppressHydrationWarning>
-        <SplashScreen
-          storageKey="av_brothers_storefront_splash_seen"
-          subtitle="ARCHITECTURAL APPAREL · EST. INDIA"
-          durationMs={950}
-        />
         <Providers>
+          <SplashScreen
+            storageKey="av_brothers_storefront_splash_seen"
+            subtitle="ARCHITECTURAL APPAREL · EST. INDIA"
+            durationMs={750}
+          />
+          <ScrollProgressBar />
           <Header />
           <main className="flex-1">
             <ErrorBoundary fallbackTitle="Unable to render this section">

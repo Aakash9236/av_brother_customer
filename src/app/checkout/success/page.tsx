@@ -17,21 +17,21 @@ function CheckoutSuccessContent() {
         initial={{ scale: 0.94, opacity: 0, y: 16 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: LUXURY_EASE }}
-        className="rounded-xl border border-line-subtle bg-white p-8 shadow-sm sm:p-10"
+        className="rounded-2xl border border-line-subtle av-glass-surface p-8 shadow-atelier sm:p-10"
       >
         <div className="relative mx-auto inline-flex items-center justify-center">
           <motion.span
             initial={{ scale: 0.6, opacity: 0.7 }}
             animate={{ scale: 1.85, opacity: 0 }}
             transition={{ duration: 0.85, delay: 0.15, ease: LUXURY_EASE }}
-            className="pointer-events-none absolute inset-0 rounded-full border-2 border-emerald-500"
+            className="pointer-events-none absolute inset-0 rounded-full border-2 border-peach-400"
           />
           <motion.div
             initial={{ scale: 0.5, rotate: -15 }}
             animate={{ scale: [0.5, 1.15, 1], rotate: 0 }}
             transition={BOUNCE_SPRING}
           >
-            <CheckCircle2 className="h-14 w-14 text-emerald-700" strokeWidth={1.4} />
+            <CheckCircle2 className="h-14 w-14 text-brand-700" strokeWidth={1.4} />
           </motion.div>
         </div>
 
@@ -39,7 +39,7 @@ function CheckoutSuccessContent() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.15, ease: LUXURY_EASE }}
-          className="mt-4 text-xs uppercase tracking-[0.22em] text-brand-500"
+          className="mt-4 text-xs font-semibold uppercase tracking-[0.22em] text-brand-600"
         >
           Order Confirmed
         </motion.p>

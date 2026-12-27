@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -39,7 +39,20 @@ export default function CheckoutPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'RAZORPAY_UPI'>('COD');
   const [showAddAddress, setShowAddAddress] = useState(false);
+  const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
+  const idempotencyKeyRef = useRef<string>(
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `ck-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+  );
+
+  useEffect(() => {
+    idempotencyKeyRef.current =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `ck-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  }, [cart?.items?.length, selectedAddressId, paymentMethod]);
 
   const [newAddr, setNewAddr] = useState({
     fullName: '',
@@ -61,6 +74,8 @@ export default function CheckoutPage() {
     },
     retry: false,
   });
+
+  const selectedAddress = addresses?.find((a) => a.id === selectedAddressId) ?? null;
 
   const addAddressMutation = useMutation({
     mutationFn: async () => {
@@ -90,6 +105,18 @@ export default function CheckoutPage() {
       document.body.appendChild(script);
     });
 
+  const { data: pincodeEta } = useQuery({
+    queryKey: ['checkout-pincode-eta', selectedAddress?.pincode],
+    queryFn: async () => {
+      if (!selectedAddress?.pincode) return null;
+      const res = await api.get<{
+        data: { serviceable: boolean; codAvailable: boolean; estimatedDays: string | null; courierPartner?: string | null };
+      }>(`/shipping/serviceability?pincode=${encodeURIComponent(selectedAddress.pincode)}`);
+      return res.data.data;
+    },
+    enabled: Boolean(selectedAddress?.pincode),
+  });
+
   const placeOrder = useMutation({
     mutationFn: async () => {
       const res = await api.post<{
@@ -97,10 +124,15 @@ export default function CheckoutPage() {
           order: { orderNumber: string; totalPaise: number };
           razorpayOrder: { id: string; amount: number; currency: string } | null;
         };
-      }>('/checkout/place-order', {
-        addressId: selectedAddressId,
-        paymentMethod,
-      });
+      }>(
+        '/checkout/place-order',
+        {
+          addressId: selectedAddressId,
+          paymentMethod,
+          notes: notes.trim() || undefined,
+        },
+        { headers: { 'Idempotency-Key': idempotencyKeyRef.current } },
+      );
       return res.data.data;
     },
     onSuccess: async (payload) => {
@@ -150,7 +182,7 @@ export default function CheckoutPage() {
             setError('Payment verification failed. Please contact support with your order number.');
           }
         },
-        theme: { color: '#3D2B1F' },
+        theme: { color: '#25425C' },
       });
       rzp.open();
     },
@@ -163,23 +195,41 @@ export default function CheckoutPage() {
   if (authError) {
     return (
       <div className="mx-auto max-w-xl px-6 py-20 text-center">
-        <h1 className="font-display text-3xl text-ink-primary">Sign In to Checkout</h1>
-        <p className="mt-2 text-sm text-ink-secondary">
-          Sign in or create an account to save your delivery address and track your order.
-        </p>
-        <Link
-          href="/auth/login"
-          className="mt-6 inline-block rounded-md bg-brand-700 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-900"
-        >
-          Sign In
-        </Link>
+        <div className="av-glass-surface rounded-2xl border border-line-subtle p-10 shadow-atelier">
+          <h1 className="font-display text-3xl text-ink-primary">Sign In to Checkout</h1>
+          <p className="mt-2 text-sm text-ink-secondary">
+            Sign in or create an account to save your delivery address and track your order.
+          </p>
+          <Link
+            href="/auth/login?next=/checkout"
+            className="mt-6 inline-block rounded-lg bg-brand-700 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white shadow-powderGlow transition-colors hover:bg-brand-900"
+          >
+            Sign In
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="font-display text-3xl font-semibold text-ink-primary">Checkout</h1>
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle pb-6">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Secure Checkout</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-ink-primary">Checkout</h1>
+        </div>
+        <ol className="flex items-center gap-2 text-xs font-medium">
+          <li className="rounded-full bg-brand-100 px-3 py-1 text-brand-800">1. Bag ✓</li>
+          <span className="text-ink-muted">→</span>
+          <li className="rounded-full bg-peach-300 px-3.5 py-1 font-semibold text-brand-900 shadow-xs">
+            2. Shipping &amp; Payment
+          </li>
+          <span className="text-ink-muted">→</span>
+          <li className="rounded-full border border-line-subtle bg-surface-card px-3 py-1 text-ink-muted">
+            3. Confirmed
+          </li>
+        </ol>
+      </div>
 
       {error && (
         <motion.div
@@ -194,7 +244,7 @@ export default function CheckoutPage() {
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
           {/* Shipping Address */}
-          <div className="rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
+          <div className="rounded-2xl border border-line-subtle bg-surface-card p-6 shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-ink-primary">
                 1. Shipping Address
@@ -299,36 +349,97 @@ export default function CheckoutPage() {
           </div>
 
           {/* Payment Method */}
-          <div className="rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
+          <div className="rounded-2xl border border-line-subtle bg-surface-card p-6 shadow-xs">
             <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-ink-primary">
               2. Payment Method
             </h2>
             <div className="mt-4 space-y-3">
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-line-default p-4 text-sm transition-colors hover:border-brand-300">
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm transition-colors ${
+                  paymentMethod === 'RAZORPAY_UPI'
+                    ? 'border-brand-700 bg-brand-50/75 shadow-powderGlow'
+                    : 'border-line-default bg-surface-card hover:border-brand-300'
+                }`}
+              >
                 <input
                   type="radio"
                   name="payment"
                   checked={paymentMethod === 'RAZORPAY_UPI'}
                   onChange={() => setPaymentMethod('RAZORPAY_UPI')}
+                  className="mt-0.5 accent-brand-700"
                 />
-                <span>Online Payment (UPI, Cards, NetBanking via Razorpay)</span>
+                <div>
+                  <p className="font-medium text-ink-primary">Online Payment (Razorpay)</p>
+                  <p className="mt-0.5 text-xs text-ink-muted">Instant verification · Encrypted checkout</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand-700">
+                    <span className="rounded bg-surface-card px-2 py-0.5 border border-brand-200">UPI / QR</span>
+                    <span className="rounded bg-surface-card px-2 py-0.5 border border-brand-200">Credit &amp; Debit Cards</span>
+                    <span className="rounded bg-surface-card px-2 py-0.5 border border-brand-200">NetBanking</span>
+                    <span className="rounded bg-surface-card px-2 py-0.5 border border-brand-200">Wallets</span>
+                  </div>
+                </div>
               </label>
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-line-default p-4 text-sm transition-colors hover:border-brand-300">
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm transition-colors ${
+                  paymentMethod === 'COD'
+                    ? 'border-brand-700 bg-brand-50/75 shadow-powderGlow'
+                    : 'border-line-default bg-surface-card hover:border-brand-300'
+                }`}
+              >
                 <input
                   type="radio"
                   name="payment"
                   checked={paymentMethod === 'COD'}
                   onChange={() => setPaymentMethod('COD')}
+                  className="mt-0.5 accent-brand-700"
                 />
-                <span>Cash on Delivery (COD)</span>
+                <div>
+                  <p className="font-medium text-ink-primary">Cash on Delivery (COD)</p>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    Pay via cash or UPI QR at your doorstep · Eligible up to ₹5,000
+                  </p>
+                </div>
               </label>
+            </div>
+
+            {pincodeEta && (
+              <div className="mt-4 rounded-xl border border-brand-200/80 bg-brand-50/50 px-4 py-2.5 text-xs text-ink-secondary">
+                {pincodeEta.serviceable ? (
+                  <span>
+                    Estimated delivery to <strong className="text-ink-primary">{selectedAddress?.pincode}</strong>:{' '}
+                    <strong className="text-brand-800">{pincodeEta.estimatedDays}</strong>
+                    {pincodeEta.courierPartner ? ` via ${pincodeEta.courierPartner}` : ''}
+                    {!pincodeEta.codAvailable ? ' (Online UPI/Card only for this PIN)' : ' · COD & Prepaid ready'}
+                  </span>
+                ) : (
+                  <span className="text-red-700">Selected PIN code is currently unserviceable.</span>
+                )}
+              </div>
+            )}
+
+            <div className="mt-4">
+              <label
+                htmlFor="checkout-delivery-notes"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-[0.14em] text-ink-secondary"
+              >
+                Delivery Instructions (Optional)
+              </label>
+              <input
+                id="checkout-delivery-notes"
+                type="text"
+                maxLength={500}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="e.g. Call before delivery or leave with building security"
+                className="h-10 w-full rounded-xl border border-line-default bg-surface-primary px-3.5 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-600 focus:outline-none"
+              />
             </div>
           </div>
         </div>
 
         {/* Order Summary */}
         <div className="lg:col-span-5">
-          <div className="rounded-xl border border-line-subtle bg-surface-secondary p-6 shadow-xs">
+          <div className="rounded-2xl border border-line-subtle av-glass-surface p-6 shadow-xs lg:sticky lg:top-28">
             <h2 className="text-xs font-semibold uppercase tracking-[0.15em] text-ink-primary">
               Order Summary
             </h2>

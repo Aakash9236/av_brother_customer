@@ -24,37 +24,40 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="mx-auto max-w-md px-6 py-20">
-      <h1 className="font-display text-3xl font-semibold text-ink-primary">Reset Password</h1>
-      <p className="mt-2 text-sm text-ink-secondary">
-        Enter your email address and we will send a 6-digit verification code.
-      </p>
+      <div className="av-glass-surface rounded-2xl border border-line-subtle p-8 shadow-atelier">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600">Account Recovery</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold text-ink-primary">Reset Password</h1>
+        <p className="mt-2 text-sm text-ink-secondary">
+          Enter your email address and we will send a 6-digit verification code.
+        </p>
 
-      {sent ? (
-        <div className="mt-6 rounded-xl border border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-900">
-          If an account exists for <strong>{email}</strong>, a reset OTP has been sent.
-          <div className="mt-4">
-            <Link
-              href={`/auth/reset-password?email=${encodeURIComponent(email)}`}
-              className="font-semibold underline"
-            >
-              Enter OTP &amp; New Password →
-            </Link>
+        {sent ? (
+          <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50/90 p-5 text-sm text-brand-900">
+            If an account exists for <strong>{email}</strong>, a reset OTP has been sent.
+            <div className="mt-4">
+              <Link
+                href={`/auth/reset-password?email=${encodeURIComponent(email)}`}
+                className="font-semibold text-brand-700 underline"
+              >
+                Enter OTP &amp; New Password →
+              </Link>
+            </div>
           </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <Input
-            label="Email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <Button type="submit" loading={loading} className="w-full">
-            Send Reset Code
-          </Button>
-        </form>
-      )}
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <Input
+              label="Email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <Button type="submit" loading={loading} className="w-full" size="lg">
+              Send Reset Code
+            </Button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

@@ -6,6 +6,13 @@
   --font-inter: 'Inter', system-ui, sans-serif;
   --font-playfair: 'Playfair Display', Georgia, serif;
   --font-mono: 'JetBrains Mono', monospace;
+
+  --av-lavender-white: #f6f3fc;
+  --av-lavender-card: #fdfcff;
+  --av-powder-blue: #9dc5e2;
+  --av-powder-deep: #25425c;
+  --av-sunset-peach: #f4ad8e;
+  --av-sunset-deep: #b84e2c;
 }
 
 @layer base {
@@ -17,9 +24,78 @@
   }
 
   body {
-    background-color: #fdfaf6;
-    color: #1a1209;
+    background-color: #f6f3fc;
+    background-image:
+      radial-gradient(60% 45% at 12% 0%, rgba(157, 197, 226, 0.24) 0%, transparent 70%),
+      radial-gradient(50% 40% at 92% 14%, rgba(244, 173, 142, 0.18) 0%, transparent 65%);
+    color: #172230;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: rgba(244, 173, 142, 0.42);
+    color: #122030;
+  }
+}
+
+@layer utilities {
+  .av-glass-surface {
+    background: linear-gradient(
+      135deg,
+      rgba(253, 252, 255, 0.88) 0%,
+      rgba(242, 247, 252, 0.82) 55%,
+      rgba(255, 245, 240, 0.82) 100%
+    );
+    backdrop-filter: blur(14px);
+  }
+
+  .av-aurora-band {
+    background:
+      radial-gradient(45% 80% at 12% 20%, rgba(157, 197, 226, 0.3) 0%, transparent 72%),
+      radial-gradient(42% 75% at 88% 82%, rgba(244, 173, 142, 0.26) 0%, transparent 70%),
+      linear-gradient(180deg, #f6f3fc 0%, #eff2fb 50%, #f7f3fa 100%);
+  }
+
+  .av-sunset-gradient {
+    background: linear-gradient(135deg, #25425c 0%, #3d6384 48%, #d66945 100%);
+  }
+
+  .av-pastel-gradient {
+    background: linear-gradient(135deg, #d7e8f5 0%, #f6f3fc 52%, #fce2d5 100%);
+  }
+
+  .av-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .av-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .av-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #c5dcf0;
+    border-radius: 9999px;
+  }
+  .av-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: #ec8c67;
+  }
+}
+
+@keyframes av-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.animate-av-float {
+  animation: av-float-slow 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-av-float {
+    animation: none;
   }
 }

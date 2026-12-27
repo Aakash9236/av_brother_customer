@@ -19,7 +19,7 @@ export function CartFlyLayer() {
       <AnimatePresence>
         {particles.map((p) => {
           const midX = (p.startX + p.endX) / 2 + (p.startX < p.endX ? -36 : 36);
-          const arcPeakY = Math.min(p.startY, p.endY) - 110;
+          const arcPeakY = Math.max(12, Math.min(p.startY, p.endY) - 110);
 
           return (
             <motion.div
@@ -38,7 +38,6 @@ export function CartFlyLayer() {
                 opacity: [0.95, 1, 0.2],
                 rotate: [-6, 8, 0],
               }}
-              exit={{ opacity: 0, scale: 0.2 }}
               transition={{
                 duration: 0.62,
                 times: [0, 0.45, 1],
@@ -48,12 +47,12 @@ export function CartFlyLayer() {
                 pulseBag();
                 removeParticle(p.id);
               }}
-              className="fixed left-0 top-0 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-[#C5A059] bg-[#0F0E0C] shadow-xl"
+              className="fixed left-0 top-0 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-[#F4AD8E] bg-brand-800 shadow-peachGlow"
             >
               {p.imageUrl ? (
                 <img src={p.imageUrl} alt="" className="h-full w-full object-cover" />
               ) : (
-                <ShoppingBag className="h-4 w-4 text-[#C5A059]" />
+                <ShoppingBag className="h-4 w-4 text-[#F4AD8E]" />
               )}
             </motion.div>
           );

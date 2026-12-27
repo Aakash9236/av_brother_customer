@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, formatINR } from '@/lib/api';
 import { useToastStore } from '@/store/toast';
 import { Button } from '@/components/ui/Button';
+import { LuxurySelect } from '@/components/ui/Select';
 
 interface OrderDetail {
   id: string;
@@ -80,7 +81,7 @@ export default function OrderDetailPage() {
     <div className="mx-auto max-w-4xl px-6 py-12">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle pb-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-brand-500">Order Detail</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Order Detail</p>
           <h1 className="mt-1 font-mono text-2xl font-bold text-ink-primary">{order.orderNumber}</h1>
           <p className="mt-1 text-xs text-ink-muted">
             Placed on {new Date(order.createdAt).toLocaleString('en-IN')} · {order.paymentMethod} ({order.paymentStatus})
@@ -92,7 +93,7 @@ export default function OrderDetailPage() {
       </div>
 
       {/* Items */}
-      <div className="mt-8 rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
+      <div className="mt-8 rounded-2xl border border-line-subtle bg-surface-card p-6 shadow-xs">
         <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary">Items</h2>
         <div className="mt-4 divide-y divide-line-subtle text-sm">
           {order.items.map((item) => (
@@ -113,7 +114,7 @@ export default function OrderDetailPage() {
             <span>{formatINR(order.subtotalPaise)}</span>
           </div>
           {order.discountPaise > 0 && (
-            <div className="flex justify-between text-emerald-700">
+            <div className="flex justify-between font-medium text-peach-600">
               <span>Discount</span>
               <span>-{formatINR(order.discountPaise)}</span>
             </div>
@@ -131,7 +132,7 @@ export default function OrderDetailPage() {
 
       {/* Timeline & Shipments */}
       <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
+        <div className="rounded-2xl border border-line-subtle bg-surface-card p-6 shadow-xs">
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary">Order Timeline</h2>
           <ul className="mt-4 space-y-3 text-xs">
             {order.timeline.map((t) => (
@@ -144,7 +145,7 @@ export default function OrderDetailPage() {
           </ul>
         </div>
 
-        <div className="rounded-xl border border-line-subtle bg-white p-6 shadow-xs">
+        <div className="rounded-2xl border border-line-subtle bg-surface-card p-6 shadow-xs">
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary">Actions</h2>
           <div className="mt-4 space-y-4">
             {canCancel && (
@@ -154,16 +155,17 @@ export default function OrderDetailPage() {
             )}
             {canReturn && (
               <div className="space-y-3">
-                <select
+                <LuxurySelect
+                  label="Return Reason"
                   value={returnReason}
-                  onChange={(e) => setReturnReason(e.target.value)}
-                  className="w-full rounded-md border border-line-default px-3 py-2 text-xs"
-                >
-                  <option value="Size / Fit Issue">Size / Fit Issue</option>
-                  <option value="Quality / Defect">Quality / Defect</option>
-                  <option value="Wrong Item Delivered">Wrong Item Delivered</option>
-                  <option value="Changed Mind">Changed Mind</option>
-                </select>
+                  onChange={setReturnReason}
+                  options={[
+                    { value: 'Size / Fit Issue', label: 'Size / Fit Issue' },
+                    { value: 'Quality / Defect', label: 'Quality / Defect' },
+                    { value: 'Wrong Item Delivered', label: 'Wrong Item Delivered' },
+                    { value: 'Changed Mind', label: 'Changed Mind' },
+                  ]}
+                />
                 <Button size="sm" loading={requestReturn.isPending} onClick={() => requestReturn.mutate()}>
                   Request Return
                 </Button>

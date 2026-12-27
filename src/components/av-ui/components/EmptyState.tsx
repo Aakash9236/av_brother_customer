@@ -17,13 +17,13 @@ export function EmptyState({
   return (
     <div
       className={clsx(
-        'flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white/60 px-6 py-14 text-center',
+        'flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-default bg-surface-card/85 px-6 py-14 text-center shadow-xs',
         className,
       )}
     >
-      {icon && <div className="mb-3 text-slate-400">{icon}</div>}
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      {description && <p className="mt-1.5 max-w-md text-sm text-slate-500">{description}</p>}
+      {icon && <div className="mb-3 text-brand-400">{icon}</div>}
+      <h3 className="text-base font-semibold text-ink-primary">{title}</h3>
+      {description && <p className="mt-1.5 max-w-md text-sm text-ink-secondary">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

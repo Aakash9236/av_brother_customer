@@ -14,8 +14,8 @@ export function AvBrandMarkV2({
   className?: string;
 }) {
   const primary =
-    theme === 'light' ? '#FAF8F4' : theme === 'gold' ? '#C5A059' : '#0F0E0C';
-  const accent = theme === 'gold' ? '#FAF8F4' : '#C5A059';
+    theme === 'light' ? '#F6F3FC' : theme === 'gold' ? '#EC8C67' : '#172230';
+  const accent = theme === 'gold' ? '#9DC5E2' : '#EC8C67';
 
   return (
     <svg

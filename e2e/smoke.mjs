@@ -9,7 +9,7 @@ test('Storefront homepage, catalog, and PDP SSR render cleanly with HTTP 200', a
     const res = await fetch(`${FRONTEND_URL}${path}`, { redirect: 'manual' });
     assert.equal(res.status, 200, `Expected ${path} to return 200, got ${res.status}`);
     const html = await res.text();
-    assert.ok(html.includes('AV Brothers'), `Expected ${path} HTML to include brand identity`);
+    assert.ok(html.includes('VastraVita'), `Expected ${path} HTML to include brand identity`);
   }
 });
 

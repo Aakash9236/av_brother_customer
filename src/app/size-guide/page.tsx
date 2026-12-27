@@ -39,7 +39,7 @@ export default function SizeGuidePage() {
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Atelier Fit Chart</p>
       <h1 className="mt-2 font-display text-3xl font-semibold text-ink-primary sm:text-4xl">Size Guide</h1>
       <p className="mt-2 text-sm text-ink-secondary">
-        Standard body and garment block measurements for AV Brothers tailored &amp; relaxed silhouettes.
+        Standard body and garment block measurements for VastraVita tailored &amp; relaxed silhouettes.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">

@@ -136,7 +136,7 @@ export function DataTable<T>({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${exportFilename || 'av-brothers-export'}.csv`;
+    a.download = `${exportFilename || 'vastravita-export'}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

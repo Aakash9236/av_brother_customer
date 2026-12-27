@@ -50,9 +50,9 @@ function LoginContent() {
         transition={{ duration: 0.4, ease: LUXURY_EASE }}
         className="rounded-2xl border border-line-subtle av-glass-surface p-8 shadow-atelier"
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600">AV Brothers Client</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600">VastraVita Client</p>
         <h1 className="mt-1 font-display text-3xl font-semibold text-ink-primary">Sign In</h1>
-        <p className="mt-2 text-sm text-ink-secondary">Access your AV Brothers account and orders.</p>
+        <p className="mt-2 text-sm text-ink-secondary">Access your VastraVita account and orders.</p>
 
         {error && (
           <motion.div
@@ -78,7 +78,7 @@ function LoginContent() {
         </form>
 
         <p className="mt-6 text-center text-sm text-ink-secondary">
-          New to AV Brothers?{' '}
+          New to VastraVita?{' '}
           <Link href="/auth/register" className="font-medium text-brand-600 underline">
             Create an account
           </Link>

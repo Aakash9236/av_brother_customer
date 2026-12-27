@@ -54,7 +54,7 @@ export default function CollectionPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
       <div className="border-b border-line-subtle pb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">AV Brothers Collection</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">VastraVita Collection</p>
         <h1 className="mt-2 font-display text-4xl font-semibold text-ink-primary">{collection.name}</h1>
         {collection.description && (
           <p className="mt-3 max-w-2xl text-sm text-ink-secondary">{collection.description}</p>

@@ -162,7 +162,7 @@ export default function CheckoutPage() {
         key: rzpKey,
         amount: razorpayOrder.amount,
         currency: razorpayOrder.currency,
-        name: 'AV Brothers',
+        name: 'VastraVita',
         description: `Order ${order.orderNumber}`,
         order_id: razorpayOrder.id,
         handler: async (response: {
@@ -182,7 +182,7 @@ export default function CheckoutPage() {
             setError('Payment verification failed. Please contact support with your order number.');
           }
         },
-        theme: { color: '#25425C' },
+        theme: { color: '#01265A' },
       });
       rzp.open();
     },

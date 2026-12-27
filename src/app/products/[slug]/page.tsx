@@ -655,7 +655,7 @@ export default function ProductDetailPage() {
             </div>
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 text-brand-600" />
-              <span>100% authentic AV Brothers craftsmanship</span>
+              <span>100% authentic VastraVita craftsmanship · Heritage Since 2011</span>
             </div>
           </div>
 
@@ -809,7 +809,7 @@ export default function ProductDetailPage() {
       </Modal>
 
       {/* Size Guide Modal */}
-      <Modal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} title="AV Brothers Size Guide">
+      <Modal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} title="VastraVita Size Guide">
         <div className="overflow-x-auto text-xs">
           <table className="w-full border-collapse text-left">
             <thead>

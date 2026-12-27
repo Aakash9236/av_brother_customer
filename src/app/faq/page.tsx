@@ -12,7 +12,7 @@ export default function FaqPage() {
     },
     {
       q: 'How do returns and size exchanges work?',
-      a: 'Unworn pieces with original AV Brothers tags may be exchanged or returned within 7 days of delivery from your Order Detail page.',
+      a: 'Unworn pieces with original VastraVita tags may be exchanged or returned within 7 days of delivery from your Order Detail page.',
     },
     {
       q: 'Is Cash on Delivery available?',

@@ -222,7 +222,7 @@ export function PdpReviewsSection({
 
                 {rev.adminReply && (
                   <div className="mt-3 rounded-lg border-l-2 border-brand-600 bg-brand-50/50 px-3.5 py-2 text-xs text-ink-secondary">
-                    <strong className="text-brand-800">AV Brothers Concierge:</strong> {rev.adminReply}
+                    <strong className="text-brand-800">VastraVita Concierge:</strong> {rev.adminReply}
                   </div>
                 )}
 

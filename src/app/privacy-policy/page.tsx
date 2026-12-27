@@ -6,12 +6,12 @@ export default function PrivacyPolicyPage() {
         <h1 className="mt-2 font-display text-3xl font-semibold text-ink-primary sm:text-4xl">Privacy Policy</h1>
         <div className="mt-6 space-y-4 text-sm leading-relaxed text-ink-secondary">
           <p>
-            AV Brothers collects only the contact, shipping, and preference information necessary to fulfill your orders,
+            VastraVita collects only the contact, shipping, and preference information necessary to fulfill your orders,
             manage your client account, and deliver requested dispatch notifications.
           </p>
           <p>
             Payment card, netbanking, and UPI credentials are processed over encrypted Razorpay channels and are never
-            stored on AV Brothers servers.
+            stored on VastraVita servers.
           </p>
         </div>
       </div>

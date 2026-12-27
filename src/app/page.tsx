@@ -8,7 +8,7 @@ import { api } from '@/lib/api';
 import { LUXURY_EASE, SNAPPY_SPRING } from '@/lib/motion';
 import { useStoreProfile } from '@/lib/useStoreProfile';
 import { ProductCard, ProductCardData } from '@/components/ProductCard';
-import { ProductCardSkeleton } from '@/components/av-ui';
+import { ProductCardSkeleton, CountryHeritageBadge } from '@/components/av-ui';
 import { HeroSilkCanvas, AtelierPrismCanvas } from '@/components/three/ThreeShowcase';
 
 interface HomepageSection {
@@ -116,10 +116,15 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.42, delay: 0.06, ease: LUXURY_EASE }}
-              className="inline-flex items-center gap-2 rounded-full border border-brand-200/90 bg-surface-card/90 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-700 shadow-xs backdrop-blur-sm"
+              className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-brand-200/90 bg-surface-card/90 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-900 shadow-xs backdrop-blur-sm"
             >
-              <span className="h-2 w-2 rounded-full bg-peach-500" />
-              <span>AV Brothers — Signature Atelier</span>
+              <span className="relative flex h-2 w-2 shrink-0 items-center justify-center" aria-hidden="true">
+                <span className="animate-vv-beacon-ring absolute inset-0 rounded-full bg-peach-500" />
+                <span className="relative h-1.5 w-1.5 rounded-full bg-peach-500" />
+              </span>
+              <span className="animate-vv-wordmark-dark">VastraVita</span>
+              <span className="text-brand-300">·</span>
+              <span className="text-brand-700">Parent Legacy Since 2011</span>
             </motion.div>
 
             <motion.h1
@@ -201,24 +206,28 @@ export default function HomePage() {
                 {hero.imageUrl ? (
                   <img
                     src={hero.imageUrl}
-                    alt={hero.title || 'AV Brothers'}
+                    alt={hero.title || 'VastraVita'}
                     className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center font-display text-3xl text-ink-muted">
-                    AV
+                    VastraVita
                   </div>
                 )}
                 <span className="av-glass-surface pointer-events-none absolute left-3.5 top-3.5 rounded-full border border-white/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-900 shadow-xs">
                   260+ GSM · Supima &amp; Linen
                 </span>
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#122030]/45 via-[#122030]/0 to-[#122030]/0" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#01265A]/45 via-[#01265A]/0 to-[#01265A]/0" />
                 <div className="av-glass-surface absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-xl border border-white/90 px-4 py-3 text-ink-primary shadow-sm">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-peach-600">
-                      Crafted in India
+                    <CountryHeritageBadge
+                      label="Crafted in India · Legacy Since 2011"
+                      theme="dark"
+                      compact
+                    />
+                    <p className="mt-0.5 truncate font-display text-sm font-semibold text-brand-900">
+                      VastraVita Atelier Edit
                     </p>
-                    <p className="truncate font-display text-sm font-semibold">Modern Atelier Edit</p>
                   </div>
                   <Link
                     href={hero.ctaLink || '/products'}
@@ -253,10 +262,10 @@ export default function HomePage() {
             },
             {
               icon: ShieldCheck,
-              title: 'AV Brothers Craftsmanship',
-              desc: '260+ GSM organic cottons & Italian wool blends',
+              title: 'VastraVita Craftsmanship',
+              desc: 'Parent textile house in Indian market since 2011 · 260+ GSM cottons',
               pad: 'sm:pl-6',
-              pillClass: 'bg-brand-100 text-brand-700',
+              pillClass: 'bg-brand-100 text-brand-900',
             },
           ].map((item, idx) => {
             const Icon = item.icon;
@@ -635,7 +644,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* AV Brothers Editorial Manifesto — Luminous Soft Lavender + Three.js Pleated Silk Weave */}
+      {/* VastraVita Editorial Manifesto — Luminous Soft Lavender + Three.js Pleated Silk Weave */}
       <section className="relative overflow-hidden border-t border-line-subtle av-aurora-band px-4 py-10 text-ink-primary sm:px-6 sm:py-12 lg:px-8">
         <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 rounded-3xl border border-white/80 av-glass-surface p-6 shadow-atelier sm:p-10 md:grid-cols-12">
           <motion.div

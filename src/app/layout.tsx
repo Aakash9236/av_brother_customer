@@ -8,9 +8,9 @@ import { ScrollProgressBar } from '@/components/ScrollProgressBar';
 import { ErrorBoundary, SplashScreen } from '@/components/av-ui';
 
 export const metadata: Metadata = {
-  title: 'AV Brothers — Modern Indian Luxury Clothing',
+  title: 'VastraVita — Modern Indian Luxury Apparel | Heritage Since 2011',
   description:
-    'Architectural silhouettes crafted in heavyweight organic cotton, linen blends, and brushed wools by AV Brothers.',
+    'VastraVita brings modern architectural silhouettes backed by our parent garment house in the Indian market since 2011.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -27,9 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col font-sans" suppressHydrationWarning>
         <Providers>
           <SplashScreen
-            storageKey="av_brothers_storefront_splash_seen"
-            subtitle="ARCHITECTURAL APPAREL · EST. INDIA"
-            durationMs={750}
+            storageKey="vastravita_storefront_splash_seen"
+            subtitle="CRAFTED IN INDIA · HERITAGE SINCE 2011"
+            durationMs={850}
           />
           <ScrollProgressBar />
           <Header />

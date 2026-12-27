@@ -7,12 +7,14 @@
   --font-playfair: 'Playfair Display', Georgia, serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  --av-lavender-white: #f6f3fc;
-  --av-lavender-card: #fdfcff;
-  --av-powder-blue: #9dc5e2;
-  --av-powder-deep: #25425c;
-  --av-sunset-peach: #f4ad8e;
-  --av-sunset-deep: #b84e2c;
+  --vv-lavender-white: #f6f3fc;
+  --vv-lavender-card: #fdfcff;
+  --vv-sky-mist: #e3f0fa;
+  --vv-powder-blue: #9dc5e2;
+  --vv-royal-navy: #01265a;
+  --vv-powder-deep: #1c3b64;
+  --vv-sunset-peach: #f4ad8e;
+  --vv-sunset-deep: #b84e2c;
 }
 
 @layer base {
@@ -26,16 +28,16 @@
   body {
     background-color: #f6f3fc;
     background-image:
-      radial-gradient(60% 45% at 12% 0%, rgba(157, 197, 226, 0.24) 0%, transparent 70%),
+      radial-gradient(60% 45% at 12% 0%, rgba(157, 197, 226, 0.26) 0%, transparent 70%),
       radial-gradient(50% 40% at 92% 14%, rgba(244, 173, 142, 0.18) 0%, transparent 65%);
-    color: #172230;
+    color: #0b2247;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
     background-color: rgba(244, 173, 142, 0.42);
-    color: #122030;
+    color: #01265a;
   }
 }
 
@@ -43,26 +45,26 @@
   .av-glass-surface {
     background: linear-gradient(
       135deg,
-      rgba(253, 252, 255, 0.88) 0%,
-      rgba(242, 247, 252, 0.82) 55%,
-      rgba(255, 245, 240, 0.82) 100%
+      rgba(253, 252, 255, 0.9) 0%,
+      rgba(227, 240, 250, 0.84) 55%,
+      rgba(255, 245, 240, 0.84) 100%
     );
     backdrop-filter: blur(14px);
   }
 
   .av-aurora-band {
     background:
-      radial-gradient(45% 80% at 12% 20%, rgba(157, 197, 226, 0.3) 0%, transparent 72%),
+      radial-gradient(45% 80% at 12% 20%, rgba(157, 197, 226, 0.32) 0%, transparent 72%),
       radial-gradient(42% 75% at 88% 82%, rgba(244, 173, 142, 0.26) 0%, transparent 70%),
-      linear-gradient(180deg, #f6f3fc 0%, #eff2fb 50%, #f7f3fa 100%);
+      linear-gradient(180deg, #f6f3fc 0%, #eff4fc 50%, #f7f3fa 100%);
   }
 
   .av-sunset-gradient {
-    background: linear-gradient(135deg, #25425c 0%, #3d6384 48%, #d66945 100%);
+    background: linear-gradient(135deg, #01265a 0%, #2d5377 48%, #d66945 100%);
   }
 
   .av-pastel-gradient {
-    background: linear-gradient(135deg, #d7e8f5 0%, #f6f3fc 52%, #fce2d5 100%);
+    background: linear-gradient(135deg, #e3f0fa 0%, #f6f3fc 52%, #fce2d5 100%);
   }
 
   .av-scrollbar::-webkit-scrollbar {
@@ -90,12 +92,202 @@
   }
 }
 
+@keyframes vv-hat-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -1.6px, 0) rotate(-0.8deg);
+  }
+}
+
+@keyframes vv-halo-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes vv-sheen-sweep {
+  0%,
+  52% {
+    transform: translateX(-145%) skewX(-22deg);
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.65;
+  }
+  84% {
+    transform: translateX(185%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(185%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes vv-wordmark-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes vv-beacon-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes vv-rule-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.08);
+  }
+}
+
 .animate-av-float {
   animation: av-float-slow 6s ease-in-out infinite;
 }
 
+.animate-vv-hat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vv-hat-float 4.8s ease-in-out infinite;
+}
+
+.animate-vv-halo {
+  animation: vv-halo-breathe 5.2s ease-in-out infinite;
+}
+
+.animate-vv-sheen {
+  animation: vv-sheen-sweep 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-vv-wordmark-dark {
+  background-image: linear-gradient(
+    110deg,
+    #01265a 0%,
+    #01265a 34%,
+    #356296 50%,
+    #01265a 66%,
+    #01265a 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vv-wordmark-shimmer 6.5s ease-in-out infinite;
+}
+
+.animate-vv-wordmark-light {
+  background-image: linear-gradient(
+    110deg,
+    #f6f3fc 0%,
+    #f6f3fc 34%,
+    #f4ad8e 50%,
+    #e3f0fa 64%,
+    #f6f3fc 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vv-wordmark-shimmer 6.5s ease-in-out infinite;
+}
+
+.animate-vv-country-dark {
+  background-image: linear-gradient(
+    105deg,
+    #1c3b64 0%,
+    #01265a 32%,
+    #d66945 50%,
+    #2d5377 68%,
+    #1c3b64 100%
+  );
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vv-wordmark-shimmer 5.2s ease-in-out infinite;
+}
+
+.animate-vv-country-light {
+  background-image: linear-gradient(
+    105deg,
+    #c5dfef 0%,
+    #f6f3fc 34%,
+    #f4ad8e 50%,
+    #e3f0fa 66%,
+    #c5dfef 100%
+  );
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vv-wordmark-shimmer 5.2s ease-in-out infinite;
+}
+
+.animate-vv-beacon-ring {
+  animation: vv-beacon-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-vv-rule {
+  animation: vv-rule-pulse 4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-av-float {
+  .animate-av-float,
+  .animate-vv-hat,
+  .animate-vv-halo,
+  .animate-vv-sheen,
+  .animate-vv-wordmark-dark,
+  .animate-vv-wordmark-light,
+  .animate-vv-country-dark,
+  .animate-vv-country-light,
+  .animate-vv-beacon-ring,
+  .animate-vv-rule {
     animation: none;
+  }
+
+  .animate-vv-wordmark-dark {
+    color: #01265a;
+    background-image: none;
+  }
+  .animate-vv-wordmark-light {
+    color: #f6f3fc;
+    background-image: none;
+  }
+  .animate-vv-country-dark {
+    color: #1c3b64;
+    background-image: none;
+  }
+  .animate-vv-country-light {
+    color: #e3f0fa;
+    background-image: none;
   }
 }

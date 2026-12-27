@@ -249,7 +249,7 @@ function ProductsCatalogContent() {
             <span>/</span>
             <span className="font-medium text-ink-primary">Catalog</span>
           </nav>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">AV Brothers Catalog</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">VastraVita Catalog</p>
           <h1 className="mt-1.5 font-display text-3xl font-semibold text-ink-primary sm:text-4xl">
             {category
               ? category

@@ -26,7 +26,7 @@ import { BOUNCE_SPRING, LUXURY_EASE, SNAPPY_SPRING, useCartFlyStore } from '@/li
 import { useCartStore } from '@/store/cart';
 import { useToastStore } from '@/store/toast';
 import { useStoreProfile } from '@/lib/useStoreProfile';
-import { AvLogo } from '@/components/av-ui';
+import { AvLogo, CountryHeritageBadge } from '@/components/av-ui';
 
 interface CategoryNode {
   id: string;
@@ -338,9 +338,15 @@ export function Header() {
         {/* Top Utility & Promo Strip */}
         <div className="border-b border-line-subtle/80 bg-gradient-to-r from-[#DCECF7] via-[#F4F0FA] to-[#FCE4D8]">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-1.5 text-[10px] sm:px-6 sm:text-[11px] lg:px-8">
-            <div className="flex flex-1 items-center justify-center gap-2 font-semibold uppercase tracking-[0.11em] text-ink-primary sm:tracking-[0.14em] lg:justify-start">
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-2 font-semibold uppercase tracking-[0.11em] text-ink-primary sm:tracking-[0.13em] lg:justify-start">
               <span className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-peach-600 sm:inline-block" />
-              <span className="text-center leading-snug lg:text-left">{profile.announcementBar}</span>
+              <span className="truncate text-center leading-snug lg:text-left">{profile.announcementBar}</span>
+              <CountryHeritageBadge
+                label="India · Est. 2011"
+                theme="dark"
+                compact
+                className="hidden shrink-0 border-l border-line-default/80 pl-2.5 xl:inline-flex"
+              />
               <button
                 type="button"
                 onClick={handleCopyWelcomeCode}
@@ -426,14 +432,14 @@ export function Header() {
 
             <Link
               href="/"
-              aria-label="AV Brothers Home"
-              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
+              aria-label="VastraVita Home"
+              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-90"
             >
               <span className="xl:hidden">
                 <AvLogo size="sm" theme="dark" />
               </span>
               <span className="hidden xl:inline-flex">
-                <AvLogo size="md" theme="dark" />
+                <AvLogo size="md" theme="dark" subtitle="India · Since 2011" />
               </span>
             </Link>
           </div>
@@ -1117,7 +1123,7 @@ export function Header() {
               <div className="mx-auto max-w-3xl">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-600">
-                    Search AV Brothers
+                    Search VastraVita
                   </span>
                   <motion.button
                     whileHover={{ rotate: 90 }}

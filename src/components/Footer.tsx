@@ -14,7 +14,7 @@ export function Footer() {
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
-    showToast('Subscribed to AV Brothers private previews.', 'success');
+    showToast('Subscribed to VastraVita private previews.', 'success');
     setEmail('');
   };
 
@@ -32,7 +32,7 @@ export function Footer() {
 
       <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-12">
         <div className="sm:col-span-2 lg:col-span-4">
-          <AvLogo size="md" theme="light" subtitle="Architectural Apparel" />
+          <AvLogo size="md" theme="light" subtitle="Crafted in India · Heritage Since 2011" />
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-brand-200/85">
             {profile.tagline}
           </p>
@@ -119,7 +119,7 @@ export function Footer() {
 
         <div className="lg:col-span-3">
           <h4 className="text-xs font-semibold uppercase tracking-[0.15em] text-peach-300">
-            House of AV Brothers
+            House of VastraVita
           </h4>
           <ul className="mt-3 space-y-1.5 text-sm text-brand-100/90">
             <li>
@@ -153,7 +153,7 @@ export function Footer() {
       </div>
 
       <div className="relative z-10 border-t border-white/10 px-4 py-4 text-center text-xs text-brand-200/75 sm:px-6">
-        © {new Date().getFullYear()} AV Brothers. All rights reserved.
+        © {new Date().getFullYear()} VastraVita. Backed by parent apparel heritage since 2011 · India. All rights reserved.
       </div>
     </footer>
   );

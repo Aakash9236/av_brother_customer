@@ -235,7 +235,7 @@ export function PdpQnASection({
                 </div>
               ) : (
                 <p className="mt-2 pl-7 text-xs italic text-ink-muted">
-                  Awaiting response from AV Brothers Stylist Desk
+                  Awaiting response from VastraVita Stylist Desk
                 </p>
               )}
             </div>

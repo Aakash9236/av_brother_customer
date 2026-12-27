@@ -133,7 +133,7 @@ export default function RegisterPage() {
         </h1>
         <p className="mt-2 text-sm text-ink-secondary">
           {step === 'form'
-            ? 'Join AV Brothers for effortless checkout, GST invoices & order tracking.'
+            ? 'Join VastraVita for effortless checkout, GST invoices & order tracking.'
             : 'Enter the 6-digit code sent to your inbox to activate your account.'}
         </p>
 

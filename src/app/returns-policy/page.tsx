@@ -10,7 +10,7 @@ export default function ReturnsPolicyPage() {
         </h1>
         <div className="mt-6 space-y-4 text-sm leading-relaxed text-ink-secondary">
           <p>
-            Unworn, unwashed garments with original AV Brothers swing tags and hygiene seals intact may be returned or
+            Unworn, unwashed garments with original VastraVita swing tags and hygiene seals intact may be returned or
             exchanged within 7 days of delivery.
           </p>
           <p>

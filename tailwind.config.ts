@@ -6,16 +6,17 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          50: '#f2f7fc',
-          100: '#e3eff9',
+          50: '#f3f8fd',
+          100: '#e3f0fa',
           200: '#c5dfef',
           300: '#9dc5e2',
           400: '#72a3c7',
           500: '#4b799e',
-          600: '#355b7a',
-          700: '#25425c',
-          800: '#1b3146',
-          900: '#122030',
+          600: '#2d5377',
+          700: '#1c3b64',
+          800: '#0d2e5c',
+          900: '#01265a',
+          950: '#011a40',
         },
         peach: {
           50: '#fff5f0',
@@ -38,14 +39,14 @@ const config: Config = {
         surface: {
           primary: '#f6f3fc',
           secondary: '#ece7f6',
-          tertiary: '#e2ebf5',
+          tertiary: '#e3f0fa',
           card: '#fdfcff',
-          inverse: '#142233',
+          inverse: '#081b38',
         },
         ink: {
-          primary: '#172230',
-          secondary: '#4b5a6e',
-          muted: '#58667a',
+          primary: '#0b2247',
+          secondary: '#42556e',
+          muted: '#586980',
           inverse: '#f8f6fd',
         },
         line: {
@@ -60,8 +61,8 @@ const config: Config = {
         mono: ['var(--font-mono)', 'monospace'],
       },
       boxShadow: {
-        xs: '0 1px 2px 0 rgba(23, 34, 48, 0.05)',
-        atelier: '0 18px 48px -18px rgba(37, 66, 92, 0.16), 0 8px 20px -12px rgba(244, 173, 142, 0.22)',
+        xs: '0 1px 2px 0 rgba(1, 38, 90, 0.05)',
+        atelier: '0 18px 48px -18px rgba(1, 38, 90, 0.16), 0 8px 20px -12px rgba(244, 173, 142, 0.22)',
         peachGlow: '0 10px 30px -8px rgba(236, 140, 103, 0.35)',
         powderGlow: '0 12px 32px -10px rgba(157, 197, 226, 0.45)',
       },

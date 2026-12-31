@@ -26,10 +26,11 @@
   }
 
   body {
-    background-color: #f6f3fc;
+    background-color: #eaedf5;
     background-image:
-      radial-gradient(60% 45% at 12% 0%, rgba(157, 197, 226, 0.26) 0%, transparent 70%),
-      radial-gradient(50% 40% at 92% 14%, rgba(244, 173, 142, 0.18) 0%, transparent 65%);
+      radial-gradient(62% 48% at 10% 0%, rgba(157, 197, 226, 0.36) 0%, transparent 72%),
+      radial-gradient(54% 44% at 92% 12%, rgba(244, 173, 142, 0.28) 0%, transparent 68%),
+      linear-gradient(180deg, #eaeef6 0%, #eff1f7 48%, #e9ecf4 100%);
     color: #0b2247;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
@@ -54,9 +55,9 @@
 
   .av-aurora-band {
     background:
-      radial-gradient(45% 80% at 12% 20%, rgba(157, 197, 226, 0.32) 0%, transparent 72%),
-      radial-gradient(42% 75% at 88% 82%, rgba(244, 173, 142, 0.26) 0%, transparent 70%),
-      linear-gradient(180deg, #f6f3fc 0%, #eff4fc 50%, #f7f3fa 100%);
+      radial-gradient(48% 82% at 10% 18%, rgba(132, 180, 219, 0.42) 0%, transparent 72%),
+      radial-gradient(46% 78% at 90% 82%, rgba(240, 162, 128, 0.34) 0%, transparent 72%),
+      linear-gradient(135deg, #dfeaf5 0%, #eaecf5 52%, #f4e4db 100%);
   }
 
   .av-sunset-gradient {
@@ -65,6 +66,14 @@
 
   .av-pastel-gradient {
     background: linear-gradient(135deg, #e3f0fa 0%, #f6f3fc 52%, #fce2d5 100%);
+  }
+
+  .av-atelier-weave {
+    background-image:
+      radial-gradient(rgba(11, 34, 71, 0.045) 0.75px, transparent 0.75px),
+      radial-gradient(rgba(184, 78, 44, 0.035) 0.75px, transparent 0.75px);
+    background-size: 18px 18px;
+    background-position: 0 0, 9px 9px;
   }
 
   .av-scrollbar::-webkit-scrollbar {
@@ -189,67 +198,23 @@
 }
 
 .animate-vv-wordmark-dark {
-  background-image: linear-gradient(
-    110deg,
-    #01265a 0%,
-    #01265a 34%,
-    #356296 50%,
-    #01265a 66%,
-    #01265a 100%
-  );
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: vv-wordmark-shimmer 6.5s ease-in-out infinite;
+  color: #01265a;
+}
+
+.animate-vv-hero-sheen {
+  color: #0b2247;
 }
 
 .animate-vv-wordmark-light {
-  background-image: linear-gradient(
-    110deg,
-    #f6f3fc 0%,
-    #f6f3fc 34%,
-    #f4ad8e 50%,
-    #e3f0fa 64%,
-    #f6f3fc 100%
-  );
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: vv-wordmark-shimmer 6.5s ease-in-out infinite;
+  color: #f6f3fc;
 }
 
 .animate-vv-country-dark {
-  background-image: linear-gradient(
-    105deg,
-    #1c3b64 0%,
-    #01265a 32%,
-    #d66945 50%,
-    #2d5377 68%,
-    #1c3b64 100%
-  );
-  background-size: 230% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: vv-wordmark-shimmer 5.2s ease-in-out infinite;
+  color: #2d5377;
 }
 
 .animate-vv-country-light {
-  background-image: linear-gradient(
-    105deg,
-    #c5dfef 0%,
-    #f6f3fc 34%,
-    #f4ad8e 50%,
-    #e3f0fa 66%,
-    #c5dfef 100%
-  );
-  background-size: 230% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: vv-wordmark-shimmer 5.2s ease-in-out infinite;
+  color: #e3f0fa;
 }
 
 .animate-vv-beacon-ring {
@@ -266,6 +231,7 @@
   .animate-vv-halo,
   .animate-vv-sheen,
   .animate-vv-wordmark-dark,
+  .animate-vv-hero-sheen,
   .animate-vv-wordmark-light,
   .animate-vv-country-dark,
   .animate-vv-country-light,
@@ -274,7 +240,8 @@
     animation: none;
   }
 
-  .animate-vv-wordmark-dark {
+  .animate-vv-wordmark-dark,
+  .animate-vv-hero-sheen {
     color: #01265a;
     background-image: none;
   }

@@ -55,12 +55,12 @@ const SILK_FRAGMENT_SHADER = `
   varying float vFresnel;
 
   void main() {
-    // Palette: Soft Lavender White, Powder Blue, Warm Sunset Peach
-    vec3 lavenderWhite = vec3(0.968, 0.953, 0.992); // #F7F3FD
-    vec3 powderBlue    = vec3(0.616, 0.773, 0.886); // #9DC5E2
-    vec3 deepPowder    = vec3(0.320, 0.498, 0.640); // #527FA3
-    vec3 sunsetPeach   = vec3(0.957, 0.678, 0.557); // #F4AD8E
-    vec3 warmCoral     = vec3(0.902, 0.518, 0.396); // #E68465
+    // Palette: Soft Mist Silk, Powder Blue, Warm Sunset Peach
+    vec3 lavenderWhite = vec3(0.910, 0.935, 0.972); // #E8EFF8
+    vec3 powderBlue    = vec3(0.580, 0.745, 0.875); // #94BEE0
+    vec3 deepPowder    = vec3(0.285, 0.465, 0.615); // #49779D
+    vec3 sunsetPeach   = vec3(0.945, 0.655, 0.535); // #F1A788
+    vec3 warmCoral     = vec3(0.875, 0.495, 0.375); // #DF7E60
 
     // Directional light sweeping like golden hour sunset over powder sky
     vec3 lightDir = normalize(vec3(0.55 + sin(uTime * 0.25) * 0.15, 0.72, 0.65));

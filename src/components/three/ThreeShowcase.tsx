@@ -2,16 +2,14 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import { PrismDrapeArtwork } from './PrismDrapeArtwork';
 
 const HeroFallback = ({ className = '' }: { className?: string }) => (
   <div aria-hidden="true" className={`absolute inset-0 av-aurora-band ${className}`} />
 );
 
 const PrismFallback = ({ className = '' }: { className?: string }) => (
-  <div
-    aria-hidden="true"
-    className={`h-full w-full rounded-3xl av-pastel-gradient opacity-70 blur-xl ${className}`}
-  />
+  <PrismDrapeArtwork className={className} />
 );
 
 const DynamicHeroSilkCanvas = dynamic<{ className?: string }>(

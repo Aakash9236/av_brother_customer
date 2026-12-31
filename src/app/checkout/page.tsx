@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { api, formatINR } from '@/lib/api';
+import { api, createClientUuid, formatINR } from '@/lib/api';
 import { ERROR_SHAKE } from '@/lib/motion';
 import { useCartStore } from '@/store/cart';
 import { useToastStore } from '@/store/toast';
@@ -41,17 +41,10 @@ export default function CheckoutPage() {
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
-  const idempotencyKeyRef = useRef<string>(
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `ck-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-  );
+  const idempotencyKeyRef = useRef<string>(createClientUuid());
 
   useEffect(() => {
-    idempotencyKeyRef.current =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : `ck-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    idempotencyKeyRef.current = createClientUuid();
   }, [cart?.items?.length, selectedAddressId, paymentMethod]);
 
   const [newAddr, setNewAddr] = useState({

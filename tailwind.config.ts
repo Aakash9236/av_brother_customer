@@ -37,9 +37,9 @@ const config: Config = {
           400: '#bfb2de',
         },
         surface: {
-          primary: '#f6f3fc',
-          secondary: '#ece7f6',
-          tertiary: '#e3f0fa',
+          primary: '#eaedf5',
+          secondary: '#dfe4ef',
+          tertiary: '#d8e7f5',
           card: '#fdfcff',
           inverse: '#081b38',
         },

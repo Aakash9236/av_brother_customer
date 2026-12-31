@@ -191,7 +191,7 @@ export function PdpQnASection({
           <span>
             {debouncedQ
               ? `No questions matched "${debouncedQ}". Try asking our stylist desk above.`
-              : 'No questions yet — be the first to ask about fit, GSM weight, or care.'}
+              : 'No questions yet — be the first to ask about fit, fabric, or care.'}
           </span>
         </div>
       ) : (

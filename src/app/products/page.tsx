@@ -5,8 +5,9 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { api } from '@/lib/api';
+import { looksLikeNaturalLanguageQuery } from '@/lib/searchIntent';
 import { LUXURY_EASE, SNAPPY_SPRING } from '@/lib/motion';
 import { ProductCard, ProductCardData } from '@/components/ProductCard';
 import { ProductCardSkeleton } from '@/components/av-ui';
@@ -36,9 +37,50 @@ interface ProductFilterOptions {
   freeShippingThresholdPaise: number;
 }
 
+interface AiFilterChip {
+  id: string;
+  key: string;
+  label: string;
+  value: string;
+  source: 'explicit' | 'inferred' | 'manual';
+  removable: boolean;
+}
+
+interface AiSearchMeta {
+  route: 'traditional' | 'ai';
+  routeReasons: string[];
+  usedAi: boolean;
+  fallbackUsed: boolean;
+  fallbackReason?: string;
+  originalQuery: string;
+  keywords: string;
+  semanticQuery: string;
+  chips: AiFilterChip[];
+  softPreferences: string[];
+  appliedFilters: Record<string, string | number | boolean>;
+  confidence: number;
+  ambiguous: boolean;
+  clarificationHint?: string;
+  recovery?: {
+    occurred: boolean;
+    message: string;
+    relaxedConstraints: string[];
+    preservedConstraints: string[];
+  };
+  modelVersion?: string;
+  cacheHit: 'results' | 'intent' | 'none';
+  latencyMs: number;
+}
+
 interface ProductsResponse {
   data: ProductCardData[];
-  meta: { page: number; limit: number; total: number; totalPages: number };
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    ai?: AiSearchMeta;
+  };
 }
 
 const PRICE_RANGES = [
@@ -64,9 +106,12 @@ function ProductsCatalogContent() {
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
   const [minRating, setMinRating] = useState(searchParams.get('minRating') || '');
   const [minDiscount, setMinDiscount] = useState(searchParams.get('minDiscount') || '');
-  const [sort, setSort] = useState(searchParams.get('sort') || 'newest');
+  const [sort, setSort] = useState(searchParams.get('sort') || '');
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [searchInput, setSearchInput] = useState(searchParams.get('q') || '');
+  const [mode, setMode] = useState(searchParams.get('mode') || '');
+  const [source, setSource] = useState(searchParams.get('source') || '');
+  const [dismissed, setDismissed] = useState(searchParams.get('dismissed') || '');
   const [inStock, setInStock] = useState(searchParams.get('inStock') === 'true');
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
   const newArrival = searchParams.get('newArrival') === 'true';
@@ -92,28 +137,57 @@ function ProductsCatalogContent() {
     setMaxPrice(searchParams.get('maxPrice') || '');
     setMinRating(searchParams.get('minRating') || '');
     setMinDiscount(searchParams.get('minDiscount') || '');
-    setSort(searchParams.get('sort') || 'newest');
     const urlQ = searchParams.get('q') || '';
+    const urlMode = searchParams.get('mode') || '';
+    const urlSource = searchParams.get('source') || '';
+    const urlDismissed = searchParams.get('dismissed') || '';
+    const activeAi = Boolean(
+      urlQ && (urlMode === 'ai' || urlSource === 'voice' || (urlMode !== 'traditional' && looksLikeNaturalLanguageQuery(urlQ))),
+    );
+    setSort(searchParams.get('sort') || '');
     setQ(urlQ);
     setSearchInput(urlQ);
+    setMode(urlMode);
+    setSource(urlSource);
+    setDismissed(urlDismissed);
     setInStock(searchParams.get('inStock') === 'true');
     setPage(Number(searchParams.get('page')) || 1);
   }, [searchParams]);
 
-  const updateUrl = (overrides: Record<string, string | boolean | number | null>) => {
+  const updateUrl = (
+    overrides: Record<string, string | boolean | number | null>,
+    options?: { replace?: boolean },
+  ) => {
     const next = new URLSearchParams(searchParams.toString());
     Object.entries(overrides).forEach(([k, v]) => {
       if (v === '' || v === false || v === null || v === undefined) next.delete(k);
       else next.set(k, String(v));
     });
-    router.replace(`/products?${next.toString()}`, { scroll: false });
+    const qs = next.toString();
+    const target = qs ? `/products?${qs}` : '/products';
+    if (options?.replace) {
+      router.replace(target, { scroll: false });
+    } else {
+      router.push(target, { scroll: false });
+    }
   };
 
   useEffect(() => {
     if (searchInput === q) return;
     const timer = window.setTimeout(() => {
-      updateUrl({ q: searchInput.trim() || null, page: 1 });
-    }, 300);
+      const trimmed = searchInput.trim();
+      const nextAi = trimmed ? looksLikeNaturalLanguageQuery(trimmed) : false;
+      updateUrl(
+        {
+          q: trimmed || null,
+          mode: trimmed ? (nextAi ? 'ai' : null) : null,
+          source: null,
+          dismissed: null,
+          page: 1,
+        },
+        { replace: true },
+      );
+    }, 350);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInput, q]);
@@ -143,9 +217,14 @@ function ProductsCatalogContent() {
     staleTime: 60_000,
   });
 
-  const { data: catalog, isLoading } = useQuery({
+  const isAiSearchActive = Boolean(
+    q && (mode === 'ai' || source === 'voice' || (mode !== 'traditional' && looksLikeNaturalLanguageQuery(q))),
+  );
+
+  const { data: catalog, isLoading, isFetching } = useQuery({
     queryKey: [
       'products-list',
+      isAiSearchActive ? 'ai' : 'catalog',
       category,
       size,
       color,
@@ -160,6 +239,9 @@ function ProductsCatalogContent() {
       minDiscount,
       sort,
       q,
+      mode,
+      source,
+      dismissed,
       inStock,
       page,
       newArrival,
@@ -181,6 +263,7 @@ function ProductsCatalogContent() {
       if (minRating) params.set('minRating', minRating);
       if (minDiscount) params.set('minDiscount', minDiscount);
       if (sort) params.set('sort', sort);
+      else if (!isAiSearchActive) params.set('sort', 'newest');
       if (q) params.set('q', q);
       if (inStock) params.set('inStock', 'true');
       if (newArrival) params.set('newArrival', 'true');
@@ -188,10 +271,55 @@ function ProductsCatalogContent() {
       if (bestSeller) params.set('bestSeller', 'true');
       params.set('page', String(page));
       params.set('limit', '12');
+
+      if (isAiSearchActive) {
+        if (mode) params.set('mode', mode);
+        if (source) params.set('source', source);
+        if (dismissed) params.set('dismissed', dismissed);
+        const res = await api.get<ProductsResponse>(`/search/ai?${params.toString()}`, {
+          timeout: 45000,
+        });
+        return res.data;
+      }
+
       const res = await api.get<ProductsResponse>(`/products?${params.toString()}`);
       return res.data;
     },
   });
+
+  const aiMeta = catalog?.meta?.ai;
+
+  const handleDismissAiChip = (chip: AiFilterChip) => {
+    const token = chip.key === 'softPreference' ? chip.id : chip.key;
+    const currentDismissed = dismissed
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const nextDismissed = Array.from(new Set([...currentDismissed, token])).join(',');
+    const overrides: Record<string, string | boolean | number | null> = {
+      dismissed: nextDismissed || null,
+      page: 1,
+    };
+    if (chip.key === 'category') overrides.category = null;
+    else if (chip.key === 'size') overrides.size = null;
+    else if (chip.key === 'color') overrides.color = null;
+    else if (chip.key === 'fabric') overrides.fabric = null;
+    else if (chip.key === 'fit') overrides.fit = null;
+    else if (chip.key === 'pattern') overrides.pattern = null;
+    else if (chip.key === 'sleeveLength') overrides.sleeveLength = null;
+    else if (chip.key === 'occasion') overrides.occasion = null;
+    else if (chip.key === 'price') {
+      overrides.minPrice = null;
+      overrides.maxPrice = null;
+    } else if (chip.key === 'minRating') overrides.minRating = null;
+    else if (chip.key === 'minDiscount') overrides.minDiscount = null;
+    else if (chip.key === 'inStock') overrides.inStock = null;
+    else if (chip.key === 'newArrival') overrides.newArrival = null;
+    else if (chip.key === 'bestSeller') overrides.bestSeller = null;
+    else if (chip.key === 'featured') overrides.featured = null;
+
+    updateUrl(overrides);
+  };
 
   const flatCategories: { name: string; slug: string }[] = [];
   if (hydrated) {
@@ -217,7 +345,8 @@ function ProductsCatalogContent() {
   const priceBandValue = minPrice || maxPrice ? `${minPrice}-${maxPrice}` : '';
 
   const clearAll = () => {
-    router.replace('/products', { scroll: false });
+    setSearchInput('');
+    router.push('/products', { scroll: false });
   };
 
   const hasFilters = !!(
@@ -267,7 +396,7 @@ function ProductsCatalogContent() {
         </div>
         {hydrated && catalog?.meta && (
           <span className="rounded-full border border-brand-200 bg-surface-card/90 px-4 py-1.5 text-xs font-semibold text-brand-800 shadow-xs">
-            {catalog.meta.total} curated pieces
+            {catalog.meta.total} curated {catalog.meta.total === 1 ? 'piece' : 'pieces'}
           </span>
         )}
       </div>
@@ -276,7 +405,7 @@ function ProductsCatalogContent() {
       <div className="relative z-30 my-6 space-y-3.5 rounded-2xl border border-line-subtle av-glass-surface p-4 shadow-xs sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
-            <div className="relative col-span-2 sm:w-56">
+            <div className="relative col-span-2 sm:w-72">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-brand-600" />
               <input
                 id="catalog-search-input"
@@ -285,13 +414,34 @@ function ProductsCatalogContent() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
-                    updateUrl({ q: searchInput.trim() || null, page: 1 });
+                    const trimmed = searchInput.trim();
+                    updateUrl({
+                      q: trimmed || null,
+                      mode: trimmed && looksLikeNaturalLanguageQuery(trimmed) ? 'ai' : null,
+                      source: null,
+                      dismissed: null,
+                      page: 1,
+                    });
                   }
                 }}
-                placeholder="Search fabric, fit, shirt..."
-                aria-label="Search garments"
-                className="min-h-[40px] w-full rounded-xl border border-line-default bg-[#FDFCFF] py-2 pl-9 pr-3.5 text-xs text-ink-primary placeholder:text-ink-muted transition-[border-color,box-shadow] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200/60"
+                placeholder="Ask AI or search fabrics..."
+                aria-label="Search garments or ask AI"
+                className={`min-h-[40px] w-full rounded-xl border bg-gradient-to-r from-[#F3F8FD] via-[#FDFCFF] to-[#FFF6F1] py-2 pl-9 pr-14 text-xs text-ink-primary placeholder:text-ink-secondary/75 transition-[border-color,box-shadow] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200/60 ${
+                  looksLikeNaturalLanguageQuery(searchInput) ? 'border-brand-500 shadow-xs' : 'border-brand-200/90'
+                }`}
               />
+              <span
+                className={`pointer-events-none absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wider transition-colors ${
+                  looksLikeNaturalLanguageQuery(searchInput)
+                    ? 'border-brand-700 bg-brand-700 text-white'
+                    : 'border-brand-200/80 bg-gradient-to-r from-[#E3F0FA] to-[#FCE4D8] text-brand-900'
+                }`}
+              >
+                <Sparkles
+                  className={`h-2.5 w-2.5 ${looksLikeNaturalLanguageQuery(searchInput) ? 'text-peach-300' : 'text-peach-600'}`}
+                />
+                AI
+              </span>
             </div>
 
             <LuxurySelect
@@ -376,11 +526,16 @@ function ProductsCatalogContent() {
             id="catalog-sort-select"
             name="sort"
             ariaLabel="Sort products"
-            value={sort}
+            value={
+              sort ||
+              (aiMeta?.appliedFilters?.sort ? String(aiMeta.appliedFilters.sort) : '') ||
+              (isAiSearchActive ? 'relevance' : 'newest')
+            }
             highlightActive={false}
             panelAlign="right"
             onChange={(val) => updateUrl({ sort: val, page: 1 })}
             options={[
+              ...(isAiSearchActive ? [{ value: 'relevance', label: 'Sort: AI Relevance' }] : []),
               { value: 'newest', label: 'Sort: Newest' },
               { value: 'popular', label: 'Sort: Popular' },
               { value: 'rating_desc', label: 'Sort: Top Rated' },
@@ -564,6 +719,112 @@ function ProductsCatalogContent() {
           </div>
         )}
       </div>
+
+      {/* AI Search Processing Indicator */}
+      {isAiSearchActive && isFetching && (
+        <div
+          aria-live="polite"
+          className="mb-4 flex items-center gap-2.5 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-[#E6F1FA]/80 via-[#FDFCFF] to-[#FDF1EA]/70 px-4 py-3 text-xs font-medium text-brand-900 shadow-xs"
+        >
+          <Sparkles className="h-3.5 w-3.5 animate-pulse text-peach-600" />
+          <span>Consulting our wardrobe archives &amp; checking live variant sizes…</span>
+        </div>
+      )}
+
+      {/* Atelier Stylist Understood Filter Chips */}
+      {isAiSearchActive &&
+        aiMeta &&
+        (aiMeta.usedAi || aiMeta.fallbackUsed) &&
+        (aiMeta.chips.length > 0 || aiMeta.ambiguous) && (
+        <div
+          aria-label="Atelier stylist curated filters"
+          className="mb-5 rounded-2xl border border-brand-200/80 bg-gradient-to-r from-[#E8F1FA]/75 via-[#FDFCFF] to-[#FCEEE6]/65 px-4 py-3.5 shadow-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-800 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white shadow-xs">
+                <Sparkles className="h-3 w-3 text-peach-300" />
+                {aiMeta.usedAi ? 'Atelier Stylist' : 'Smart Filter'}
+              </span>
+              <span className="text-xs italic text-ink-secondary">
+                {aiMeta.ambiguous && aiMeta.clarificationHint
+                  ? aiMeta.clarificationHint
+                  : 'Tailored from your request across live fabric & size stock'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => updateUrl({ mode: 'traditional', dismissed: null, sort: 'newest', page: 1 })}
+              className="text-[11px] font-medium text-brand-700 underline-offset-2 hover:underline"
+            >
+              Use exact keywords
+            </button>
+          </div>
+
+          {aiMeta.chips.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <AnimatePresence mode="popLayout">
+                {aiMeta.chips.map((chip) => (
+                  <motion.button
+                    key={chip.id}
+                    type="button"
+                    layout
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={SNAPPY_SPRING}
+                    onClick={() => handleDismissAiChip(chip)}
+                    aria-label={`Remove ${chip.label}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-xs transition-colors ${
+                      chip.source === 'inferred'
+                        ? 'border-peach-300/85 bg-[#FFF6F1] text-brand-900 hover:border-peach-500 hover:bg-peach-100'
+                        : 'border-brand-300 bg-[#FDFCFF] text-brand-900 hover:border-peach-400 hover:bg-peach-50/60'
+                    }`}
+                  >
+                    <span>{chip.label}</span>
+                    {chip.source === 'inferred' && (
+                      <span className="rounded-full bg-peach-200/85 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-brand-900">
+                        {chip.key === 'softPreference' ? 'Mood' : 'Stylist'}
+                      </span>
+                    )}
+                    <X className="h-3 w-3 opacity-70" />
+                  </motion.button>
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* AI Traditional Fallback Indicator */}
+      {isAiSearchActive && aiMeta?.fallbackUsed && (
+        <div className="mb-4 flex items-center justify-between rounded-xl border border-line-subtle bg-surface-card px-4 py-2.5 text-xs text-ink-secondary shadow-xs">
+          <span>
+            Curated catalog matches for <strong className="text-ink-primary">&ldquo;{q}&rdquo;</strong>
+            {aiMeta.fallbackReason ? ' (instant rule-grounded fallback active)' : ''}.
+          </span>
+        </div>
+      )}
+
+      {/* Zero-Result Recovery Banner */}
+      {aiMeta?.recovery?.occurred && (
+        <div
+          role="status"
+          className="mb-5 rounded-2xl border border-peach-300/85 bg-gradient-to-r from-[#FFF7F2] via-[#FDFCFF] to-[#F3F8FD] px-4 py-3.5 text-xs text-ink-primary shadow-xs"
+        >
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-peach-700">
+            Closet Stylist Alternatives
+          </p>
+          <p className="mt-0.5 font-medium text-brand-900">{aiMeta.recovery.message}</p>
+          {aiMeta.recovery.preservedConstraints.length > 0 && (
+            <p className="mt-1 text-[11px] text-ink-secondary">
+              Kept exact: {aiMeta.recovery.preservedConstraints.join(' · ')}
+              {aiMeta.recovery.relaxedConstraints.length > 0 &&
+                ` · Relaxed gently: ${aiMeta.recovery.relaxedConstraints.join(', ')}`}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Active Filter Chips — Snappy Timing */}
       {hasFilters && (
@@ -849,12 +1110,28 @@ function ProductsCatalogContent() {
       ) : (
         <div className="rounded-2xl border border-line-subtle av-glass-surface py-20 text-center shadow-xs">
           <p className="font-display text-xl text-ink-primary">No garments match your filters</p>
-          <button
-            onClick={clearAll}
-            className="mt-4 rounded-lg border border-peach-400 bg-peach-50 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-peach-600 transition-colors hover:bg-peach-100"
-          >
-            Reset Filters
-          </button>
+          <p className="mx-auto mt-2 max-w-md text-xs text-ink-secondary">
+            {isAiSearchActive
+              ? 'Try removing one of the AI-understood chips above or adjusting your price and size limits.'
+              : 'Try broadening your search terms or clearing active catalog filters.'}
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            {isAiSearchActive && dismissed && (
+              <button
+                type="button"
+                onClick={() => updateUrl({ dismissed: null, page: 1 })}
+                className="rounded-lg border border-brand-300 bg-brand-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-brand-800 transition-colors hover:bg-brand-100"
+              >
+                Restore AI Filters
+              </button>
+            )}
+            <button
+              onClick={clearAll}
+              className="rounded-lg border border-peach-400 bg-peach-50 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-peach-600 transition-colors hover:bg-peach-100"
+            >
+              Reset Filters
+            </button>
+          </div>
         </div>
       )}
     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { PrismDrapeArtwork } from './PrismDrapeArtwork';
 
 const PLEATED_RIBBON_VERTEX = `
   uniform float uTime;
@@ -229,12 +230,7 @@ export function ThreeAtelierPrismCanvas({ className = '' }: { className?: string
   }, []);
 
   if (fallback) {
-    return (
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none rounded-3xl av-pastel-gradient opacity-75 blur-xl ${className}`}
-      />
-    );
+    return <PrismDrapeArtwork className={className} />;
   }
 
   return <div ref={containerRef} aria-hidden="true" className={`pointer-events-none select-none ${className}`} />;

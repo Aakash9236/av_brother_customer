@@ -22,6 +22,12 @@ import { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { api, formatINR } from '@/lib/api';
+import {
+  AI_EXAMPLE_PROMPTS,
+  buildCatalogSearchUrl,
+  findSiteCommandShortcuts,
+  looksLikeNaturalLanguageQuery,
+} from '@/lib/searchIntent';
 import { BOUNCE_SPRING, LUXURY_EASE, SNAPPY_SPRING, useCartFlyStore } from '@/lib/motion';
 import { useCartStore } from '@/store/cart';
 import { useToastStore } from '@/store/toast';
@@ -51,7 +57,7 @@ const DEPARTMENT_LOOKBOOK: Record<string, { badge: string; image: string; captio
   men: {
     badge: 'Menswear Atelier',
     image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=720&q=80',
-    caption: 'Heavyweight tees, linen overshirts & structured layers',
+    caption: 'Everyday tees, crisp shirts, denim & layered essentials',
   },
   women: {
     badge: 'Womenswear Edit',
@@ -90,6 +96,7 @@ export function Header() {
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
+  const [searchSource, setSearchSource] = useState<'text' | 'voice'>('text');
   const [pincodeOpen, setPincodeOpen] = useState(false);
   const [pincodeInput, setPincodeInput] = useState('');
   const [savedPincode, setSavedPincode] = useState<{ pincode: string; estimatedDays: string } | null>(null);
@@ -172,9 +179,13 @@ export function Header() {
         const spoken = event.results[0]?.[0]?.transcript?.trim();
         if (spoken) {
           setSearchQuery(spoken);
+          setSearchSource('voice');
           recordSearch(spoken);
-          setInlineSearchFocused(true);
-          showToast(`Heard "${spoken}"`, 'info');
+          setSearchOpen(false);
+          setInlineSearchFocused(false);
+          setMobileOpen(false);
+          showToast(`Searching "${spoken}" with AI`, 'info');
+          router.push(buildCatalogSearchUrl(spoken, { source: 'voice' }));
         }
       };
       rec.onerror = () => {
@@ -234,6 +245,21 @@ export function Header() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen(true);
+        return;
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !target?.isContentEditable) {
+          e.preventDefault();
+          const inlineEl = document.getElementById('header-inline-search') as HTMLInputElement | null;
+          if (inlineEl && inlineEl.offsetParent !== null) {
+            inlineEl.focus();
+            setInlineSearchFocused(true);
+          } else {
+            setSearchOpen(true);
+          }
+        }
       }
     };
     const onClickOutside = (e: MouseEvent) => {
@@ -293,15 +319,24 @@ export function Header() {
   });
 
   const trendingTerms = trendingData?.length ? trendingData : TRENDING_SEARCHES;
+  const isNaturalLanguage = looksLikeNaturalLanguageQuery(searchQuery);
+  const siteShortcuts = findSiteCommandShortcuts(debouncedQ);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
-    recordSearch(searchQuery.trim());
+  const navigateSearch = (rawTerm: string, forceAi?: boolean) => {
+    const clean = rawTerm.trim();
+    if (!clean) return;
+    recordSearch(clean);
     setSearchOpen(false);
     setInlineSearchFocused(false);
     setMobileOpen(false);
-    router.push(`/products?q=${encodeURIComponent(searchQuery.trim())}`);
+    const url = buildCatalogSearchUrl(clean, { source: searchSource, forceAi });
+    setSearchSource('text');
+    router.push(url);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigateSearch(searchQuery);
   };
 
   const handleCopyWelcomeCode = async () => {
@@ -331,7 +366,7 @@ export function Header() {
           setActiveMega(null);
           setHoveredNav(null);
         }}
-        className={`sticky top-0 z-40 border-b border-line-subtle bg-[#F6F3FC]/95 backdrop-blur-md transition-shadow duration-200 ${
+        className={`sticky top-0 z-40 border-b border-line-subtle bg-[#F8FAFE]/95 backdrop-blur-md transition-shadow duration-200 ${
           scrolled ? 'shadow-atelier' : 'shadow-xs'
         }`}
       >
@@ -549,16 +584,16 @@ export function Header() {
           </nav>
 
           {/* Inline Live Search Pill (Desktop & Tablet) */}
-          <div ref={inlineSearchRef} className="relative hidden min-w-[150px] flex-1 max-w-[260px] md:block">
+          <div ref={inlineSearchRef} className="relative hidden min-w-[190px] flex-1 max-w-[290px] xl:max-w-[330px] md:block">
             <form
               onSubmit={handleSearchSubmit}
-              className={`flex min-w-0 items-center gap-2 rounded-full border px-3.5 py-1.5 transition-[border-color,box-shadow] ${
-                inlineSearchFocused
-                  ? 'border-brand-600 bg-surface-card shadow-powderGlow'
-                  : 'border-line-default bg-[#FDFCFF] hover:border-brand-300'
+              className={`flex min-w-0 items-center gap-2 rounded-full border bg-gradient-to-r from-[#F3F8FD] via-[#FDFCFF] to-[#FFF6F1] px-3 py-1.5 transition-[border-color,box-shadow,background-color] ${
+                inlineSearchFocused || isNaturalLanguage
+                  ? 'border-brand-500 shadow-powderGlow'
+                  : 'border-brand-200/90 hover:border-brand-400'
               }`}
             >
-              <Search className="h-4 w-4 shrink-0 text-brand-600" strokeWidth={1.8} />
+              <Search className="h-3.5 w-3.5 shrink-0 text-brand-600" strokeWidth={1.85} />
               <input
                 id="header-inline-search"
                 name="q"
@@ -567,11 +602,39 @@ export function Header() {
                   setInlineSearchFocused(true);
                   setActiveMega(null);
                 }}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search shirts, linen, fits..."
-                aria-label="Search garments"
-                className="min-w-0 flex-1 bg-transparent text-xs text-ink-primary placeholder:text-ink-muted focus:outline-none"
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchSource('text');
+                }}
+                placeholder="Ask AI or search..."
+                aria-label="Search garments or ask AI"
+                className="min-w-0 flex-1 bg-transparent text-xs text-ink-primary placeholder:text-ink-secondary/75 focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={() => {
+                  if (searchQuery.trim()) {
+                    navigateSearch(searchQuery, true);
+                  } else {
+                    setSearchOpen(true);
+                  }
+                }}
+                title={
+                  isNaturalLanguage
+                    ? 'Run Smart AI Search'
+                    : 'AI Search enabled — describe fabric, occasion, size, or budget (⌘K)'
+                }
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wider transition-all ${
+                  isNaturalLanguage
+                    ? 'border-brand-700 bg-brand-700 text-white shadow-xs hover:bg-brand-900'
+                    : 'border-brand-200/90 bg-gradient-to-r from-[#E3F0FA] to-[#FCE4D8] text-brand-900 hover:border-brand-400'
+                }`}
+              >
+                <Sparkles
+                  className={`h-2.5 w-2.5 ${isNaturalLanguage ? 'text-peach-300' : 'text-peach-600'}`}
+                />
+                <span>AI</span>
+              </button>
               {searchQuery ? (
                 <button
                   type="button"
@@ -586,6 +649,7 @@ export function Header() {
                   type="button"
                   onClick={startVoiceSearch}
                   aria-label="Voice Search"
+                  title="Voice Search (AI)"
                   className={`rounded-full p-1 transition-colors ${
                     voiceListening
                       ? 'animate-pulse bg-peach-200 text-brand-900'
@@ -594,11 +658,7 @@ export function Header() {
                 >
                   <Mic className="h-3.5 w-3.5" />
                 </button>
-              ) : (
-                <kbd className="hidden rounded border border-line-subtle bg-surface-secondary px-1.5 py-0.5 font-mono text-[10px] text-ink-muted xl:inline-block">
-                  ⌘K
-                </kbd>
-              )}
+              ) : null}
             </form>
 
             {/* Instant Search Autocomplete Dropdown */}
@@ -609,67 +669,114 @@ export function Header() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.16, ease: LUXURY_EASE }}
-                  className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-line-subtle bg-[#FDFCFF] p-4 shadow-atelier"
+                  className="absolute right-0 top-full z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line-subtle bg-[#FDFCFF] p-4 shadow-atelier sm:w-[380px]"
                 >
                   {debouncedQ.length >= 2 ? (
-                    suggestions && suggestions.length > 0 ? (
-                      <div className="space-y-2">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-600">
-                          Matching Pieces
-                        </p>
-                        {suggestions.slice(0, 5).map((item) => (
-                          <Link
-                            key={item.id}
-                            href={`/products/${item.slug}`}
-                            onClick={() => {
-                              recordSearch(debouncedQ);
-                              setInlineSearchFocused(false);
-                            }}
-                            className="flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-surface-secondary"
-                          >
-                            <div className="h-11 w-9 shrink-0 overflow-hidden rounded-md bg-surface-secondary">
-                              {item.coverImageUrl && (
-                                <img
-                                  src={item.coverImageUrl}
-                                  alt={item.title}
-                                  className="h-full w-full object-cover"
-                                />
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <span className="block truncate text-xs font-medium text-ink-primary">
-                                {item.title}
-                              </span>
-                              {(item.minPricePaise ?? 0) > 0 && (
-                                <span className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-ink-secondary">
-                                  <strong className="text-brand-800">{formatINR(item.minPricePaise!)}</strong>
-                                  {(item.maxDiscountPercent ?? 0) > 0 && (
-                                    <span className="rounded bg-peach-200 px-1 text-[9px] font-bold text-brand-900">
-                                      -{item.maxDiscountPercent}%
-                                    </span>
-                                  )}
-                                  {(item.avgRating ?? 0) > 0 && (
-                                    <span className="text-[10px] text-amber-600">★ {item.avgRating!.toFixed(1)}</span>
-                                  )}
+                    <div className="space-y-3">
+                      {siteShortcuts.length > 0 && (
+                        <div className="border-b border-line-subtle/80 pb-2.5">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-peach-600">
+                            Quick Atelier Links
+                          </p>
+                          <div className="mt-1.5 space-y-1">
+                            {siteShortcuts.map((item) => (
+                              <Link
+                                key={item.id}
+                                href={item.href}
+                                onClick={() => setInlineSearchFocused(false)}
+                                className="flex items-center justify-between gap-2 rounded-xl border border-brand-200/70 bg-gradient-to-r from-[#F3F8FD] to-[#FFF7F2] px-3 py-2 transition-colors hover:border-brand-400"
+                              >
+                                <div className="min-w-0">
+                                  <span className="block truncate text-xs font-semibold text-brand-900">
+                                    {item.title}
+                                  </span>
+                                  <span className="block truncate text-[10px] text-ink-secondary">
+                                    {item.subtitle}
+                                  </span>
+                                </div>
+                                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-brand-700" />
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {suggestions && suggestions.length > 0 ? (
+                        <div className="space-y-2">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-600">
+                            Matching Pieces
+                          </p>
+                          {suggestions.slice(0, 5).map((item) => (
+                            <Link
+                              key={item.id}
+                              href={`/products/${item.slug}`}
+                              onClick={() => {
+                                recordSearch(debouncedQ);
+                                setInlineSearchFocused(false);
+                              }}
+                              className="flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-surface-secondary"
+                            >
+                              <div className="h-11 w-9 shrink-0 overflow-hidden rounded-md bg-surface-secondary">
+                                {item.coverImageUrl && (
+                                  <img
+                                    src={item.coverImageUrl}
+                                    alt={item.title}
+                                    className="h-full w-full object-cover"
+                                  />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <span className="block truncate text-xs font-medium text-ink-primary">
+                                  {item.title}
                                 </span>
-                              )}
-                            </div>
-                          </Link>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={handleSearchSubmit}
-                          className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-brand-50 py-2 text-[11px] font-semibold text-brand-700 hover:bg-brand-100"
-                        >
-                          View all results for &ldquo;{debouncedQ}&rdquo;
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-ink-secondary">
-                        No matches for &ldquo;{debouncedQ}&rdquo;. Try Linen, Cotton, or Slim Fit.
-                      </p>
-                    )
+                                {(item.minPricePaise ?? 0) > 0 && (
+                                  <span className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-ink-secondary">
+                                    <strong className="text-brand-800">{formatINR(item.minPricePaise!)}</strong>
+                                    {(item.maxDiscountPercent ?? 0) > 0 && (
+                                      <span className="rounded bg-peach-200 px-1 text-[9px] font-bold text-brand-900">
+                                        -{item.maxDiscountPercent}%
+                                      </span>
+                                    )}
+                                    {(item.avgRating ?? 0) > 0 && (
+                                      <span className="text-[10px] text-amber-600">★ {item.avgRating!.toFixed(1)}</span>
+                                    )}
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={handleSearchSubmit}
+                            className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-50 py-2 text-[11px] font-semibold text-brand-700 hover:bg-brand-100"
+                          >
+                            {isNaturalLanguage && <Sparkles className="h-3 w-3 text-peach-600" />}
+                            <span>
+                              {isNaturalLanguage
+                                ? `Atelier AI Search for “${debouncedQ}”`
+                                : `View all results for “${debouncedQ}”`}
+                            </span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-2.5">
+                          <p className="text-xs text-ink-secondary">
+                            {isNaturalLanguage
+                              ? `Press Enter to let our Atelier Stylist curate “${debouncedQ}”.`
+                              : `No instant title matches for “${debouncedQ}”.`}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => navigateSearch(debouncedQ, true)}
+                            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 py-2 text-[11px] font-semibold text-brand-800 transition-colors hover:bg-brand-100"
+                          >
+                            <Sparkles className="h-3 w-3 text-peach-600" />
+                            <span>Explore with Atelier AI</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   ) : (
                     <div className="space-y-3">
                       {recentSearches.length > 0 && (
@@ -692,10 +799,7 @@ export function Header() {
                               <button
                                 key={term}
                                 type="button"
-                                onClick={() => {
-                                  setInlineSearchFocused(false);
-                                  router.push(`/products?q=${encodeURIComponent(term)}`);
-                                }}
+                                onClick={() => navigateSearch(term)}
                                 className="rounded-full border border-brand-200 bg-brand-50/60 px-2.5 py-0.5 text-[11px] text-brand-800 hover:bg-brand-100"
                               >
                                 {term}
@@ -705,6 +809,24 @@ export function Header() {
                         </div>
                       )}
                       <div>
+                        <p className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-700">
+                          <Sparkles className="h-3 w-3 text-peach-600" />
+                          Atelier Quick Prompts
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {AI_EXAMPLE_PROMPTS.slice(0, 3).map((prompt) => (
+                            <button
+                              key={prompt}
+                              type="button"
+                              onClick={() => navigateSearch(prompt, true)}
+                              className="rounded-full border border-brand-200/80 bg-gradient-to-r from-[#E3F0FA]/70 to-[#FCE4D8]/60 px-2.5 py-1 text-left text-[11px] text-brand-900 transition-colors hover:border-brand-400"
+                            >
+                              {prompt}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
                         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-600">
                           Trending Fabrics &amp; Edits
                         </p>
@@ -713,11 +835,7 @@ export function Header() {
                             <button
                               key={term}
                               type="button"
-                              onClick={() => {
-                                recordSearch(term);
-                                setInlineSearchFocused(false);
-                                router.push(`/products?q=${encodeURIComponent(term)}`);
-                              }}
+                              onClick={() => navigateSearch(term)}
                               className="rounded-full border border-line-subtle bg-surface-primary px-3 py-1 text-[11px] font-medium text-ink-primary transition-colors hover:border-peach-400 hover:bg-peach-50"
                             >
                               {term}
@@ -1007,21 +1125,30 @@ export function Header() {
               transition={{ duration: 0.25, ease: LUXURY_EASE }}
               className="overflow-hidden border-t border-line-subtle bg-surface-primary px-4 py-5 lg:hidden"
             >
-              <form onSubmit={handleSearchSubmit} className="mb-4 flex gap-2">
-                <input
-                  id="header-mobile-search"
-                  name="q"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search cotton, linen, fits..."
-                  aria-label="Search catalog"
-                  className="flex-1 rounded-full border border-line-default bg-surface-card px-4 py-2 text-xs text-ink-primary focus:border-brand-600 focus:outline-none"
-                />
+              <form onSubmit={handleSearchSubmit} className="mb-4 flex items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-brand-200 bg-gradient-to-r from-[#F3F8FD] via-[#FDFCFF] to-[#FFF6F1] px-3.5 py-1.5 focus-within:border-brand-600">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-peach-600" />
+                  <input
+                    id="header-mobile-search"
+                    name="q"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setSearchSource('text');
+                    }}
+                    placeholder="Ask AI or search..."
+                    aria-label="Search catalog with AI"
+                    className="min-w-0 flex-1 bg-transparent text-xs text-ink-primary placeholder:text-ink-secondary/75 focus:outline-none"
+                  />
+                  <span className="shrink-0 rounded-full bg-brand-50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-brand-700">
+                    AI
+                  </span>
+                </div>
                 <button
                   type="submit"
-                  className="rounded-full bg-brand-700 px-4 py-2 text-xs font-semibold text-white"
+                  className="shrink-0 rounded-full bg-brand-700 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-900"
                 >
-                  Go
+                  Search
                 </button>
               </form>
 
@@ -1094,6 +1221,27 @@ export function Header() {
             </motion.div>
           )}
         </AnimatePresence>
+        {/* Live Voice Stylist Listening Bar */}
+        <AnimatePresence>
+          {voiceListening && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="border-t border-peach-300/80 bg-gradient-to-r from-[#FFF4ED] via-[#FDFCFF] to-[#EBF3FA]"
+            >
+              <div className="mx-auto flex max-w-7xl items-center justify-center gap-2.5 px-4 py-2 text-xs text-brand-900">
+                <span className="h-2 w-2 animate-ping rounded-full bg-peach-500" />
+                <span className="font-medium">
+                  Atelier Voice Stylist is listening…
+                </span>
+                <span className="hidden text-ink-secondary sm:inline">
+                  Describe garment, occasion, size, or budget (e.g. &ldquo;linen shirt under ₹3,000&rdquo;)
+                </span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Full-Screen / Keyboard Command Search Modal (⌘K + Mobile Search) */}
@@ -1122,8 +1270,9 @@ export function Header() {
             >
               <div className="mx-auto max-w-3xl">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-600">
-                    Search VastraVita
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700">
+                    <Sparkles className="h-3.5 w-3.5 text-peach-600" />
+                    VastraVita AI Search
                   </span>
                   <motion.button
                     whileHover={{ rotate: 90 }}
@@ -1138,15 +1287,45 @@ export function Header() {
                 </div>
 
                 <form onSubmit={handleSearchSubmit} className="mt-4 flex gap-3">
-                  <input
-                    id="header-modal-search"
-                    name="q"
-                    autoFocus
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search cotton shirts, linen dresses, slim denim..."
-                    className="flex-1 border-b-2 border-brand-700 bg-transparent py-3 font-display text-xl text-ink-primary placeholder:text-ink-muted focus:outline-none"
-                  />
+                  <div className="flex flex-1 items-center gap-2 border-b-2 border-brand-700">
+                    <input
+                      id="header-modal-search"
+                      name="q"
+                      autoFocus
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setSearchSource('text');
+                      }}
+                      placeholder="Describe outfit, fabric, size, occasion, or budget..."
+                      className="min-w-0 flex-1 bg-transparent py-3 font-display text-lg text-ink-primary placeholder:text-ink-muted focus:outline-none sm:text-xl"
+                    />
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                        isNaturalLanguage
+                          ? 'border-brand-700 bg-brand-700 text-white'
+                          : 'border-brand-200 bg-gradient-to-r from-[#E3F0FA] to-[#FCE4D8] text-brand-900'
+                      }`}
+                    >
+                      <Sparkles className={`h-3 w-3 ${isNaturalLanguage ? 'text-peach-300' : 'text-peach-600'}`} />
+                      {isNaturalLanguage ? 'AI Active' : 'AI Ready'}
+                    </span>
+                    {voiceSupported && (
+                      <button
+                        type="button"
+                        onClick={startVoiceSearch}
+                        aria-label="Voice Search"
+                        title="Voice Search (AI)"
+                        className={`rounded-full p-2 transition-colors ${
+                          voiceListening
+                            ? 'animate-pulse bg-peach-200 text-brand-900'
+                            : 'text-ink-muted hover:text-brand-700'
+                        }`}
+                      >
+                        <Mic className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
                   <motion.button
                     whileTap={{ scaleX: 1.03, scaleY: 0.94 }}
                     transition={SNAPPY_SPRING}
@@ -1157,11 +1336,40 @@ export function Header() {
                   </motion.button>
                 </form>
 
-                {debouncedQ.length >= 2 && suggestions && (
-                  <div className="mt-6">
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-                      Suggestions
-                    </p>
+                {debouncedQ.length >= 2 && (
+                  <div className="mt-6 space-y-5">
+                    {siteShortcuts.length > 0 && (
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-peach-600">
+                          Quick Atelier Navigation
+                        </p>
+                        <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          {siteShortcuts.map((item) => (
+                            <Link
+                              key={item.id}
+                              href={item.href}
+                              onClick={() => setSearchOpen(false)}
+                              className="flex items-center justify-between gap-3 rounded-xl border border-brand-200/80 bg-surface-card p-3 transition-colors hover:border-brand-500 hover:shadow-xs"
+                            >
+                              <div className="min-w-0">
+                                <span className="block truncate text-xs font-semibold text-brand-900">
+                                  {item.title}
+                                </span>
+                                <span className="block truncate text-[11px] text-ink-secondary">
+                                  {item.subtitle}
+                                </span>
+                              </div>
+                              <ArrowRight className="h-4 w-4 shrink-0 text-brand-700" />
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {suggestions && (
+                      <div>
+                        <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+                          Suggestions
+                        </p>
                     {suggestions.length > 0 ? (
                       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {suggestions.map((item, idx) => (
@@ -1208,33 +1416,63 @@ export function Header() {
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm text-ink-secondary">
-                        No matching garments found for &ldquo;{debouncedQ}&rdquo;.
-                      </p>
+                      <div className="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-sm text-ink-secondary">
+                          No instant title matches for &ldquo;{debouncedQ}&rdquo;.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => navigateSearch(debouncedQ, true)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-100"
+                        >
+                          <Sparkles className="h-3.5 w-3.5 text-peach-600" />
+                          <span>Run Smart AI Search</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+                      </div>
                     )}
                   </div>
                 )}
 
                 {debouncedQ.length < 2 && (
-                  <div className="mt-6 flex flex-wrap items-center gap-2">
-                    <span className="mr-2 text-xs text-ink-muted">Popular:</span>
-                    {trendingTerms.map((term) => (
-                      <motion.button
-                        key={term}
-                        type="button"
-                        whileHover={{ y: -1 }}
-                        whileTap={{ scale: 0.95 }}
-                        transition={SNAPPY_SPRING}
-                        onClick={() => {
-                          recordSearch(term);
-                          setSearchOpen(false);
-                          router.push(`/products?q=${encodeURIComponent(term)}`);
-                        }}
-                        className="rounded-full border border-line-default bg-surface-card px-3 py-1 text-xs text-ink-secondary transition-colors hover:border-peach-400 hover:text-ink-primary"
-                      >
-                        {term}
-                      </motion.button>
-                    ))}
+                  <div className="mt-6 space-y-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="mr-2 text-xs text-ink-muted">Popular:</span>
+                      {trendingTerms.map((term) => (
+                        <motion.button
+                          key={term}
+                          type="button"
+                          whileHover={{ y: -1 }}
+                          whileTap={{ scale: 0.95 }}
+                          transition={SNAPPY_SPRING}
+                          onClick={() => navigateSearch(term)}
+                          className="rounded-full border border-line-default bg-surface-card px-3 py-1 text-xs text-ink-secondary transition-colors hover:border-peach-400 hover:text-ink-primary"
+                        >
+                          {term}
+                        </motion.button>
+                      ))}
+                    </div>
+
+                    <div className="border-t border-line-subtle/70 pt-3">
+                      <p className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-600">
+                        <Sparkles className="h-3 w-3 text-peach-600" />
+                        Try Natural-Language AI Search
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {AI_EXAMPLE_PROMPTS.map((prompt) => (
+                          <button
+                            key={prompt}
+                            type="button"
+                            onClick={() => navigateSearch(prompt, true)}
+                            className="rounded-full border border-brand-200/80 bg-brand-50/70 px-3 py-1 text-left text-[11px] text-brand-900 transition-colors hover:border-brand-400 hover:bg-brand-100/80"
+                          >
+                            &ldquo;{prompt}&rdquo;
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

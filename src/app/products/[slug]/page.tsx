@@ -126,12 +126,19 @@ export default function ProductDetailPage() {
     }
   };
 
-  const { data: product, isLoading } = useQuery({
+  const {
+    data: product,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['product-detail', slug],
     queryFn: async () => {
       const res = await api.get<{ data: ProductDetail }>(`/products/${slug}`);
       return res.data.data;
     },
+    retry: 2,
   });
 
   const { data: related } = useQuery({
@@ -171,8 +178,61 @@ export default function ProductDetailPage() {
     );
   }
 
+  if (isError && !product) {
+    const status = (error as { response?: { status?: number } } | null)?.response?.status;
+    if (status === 404) {
+      return (
+        <div className="mx-auto max-w-3xl px-6 py-20 text-center">
+          <h1 className="font-display text-2xl font-semibold text-ink-primary">Product not found</h1>
+          <p className="mt-2 text-sm text-ink-secondary">
+            This garment may have moved or is no longer listed in the seasonal edit.
+          </p>
+          <Link
+            href="/products"
+            className="mt-6 inline-block rounded-xl bg-brand-700 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-brand-900"
+          >
+            Browse Collection
+          </Link>
+        </div>
+      );
+    }
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-20 text-center">
+        <h1 className="font-display text-2xl font-semibold text-ink-primary">Unable to load product</h1>
+        <p className="mt-2 text-sm text-ink-secondary">
+          We had trouble connecting to the catalog right now.
+        </p>
+        <div className="mt-6 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="rounded-xl bg-brand-700 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-brand-900"
+          >
+            Retry
+          </button>
+          <Link
+            href="/products"
+            className="rounded-xl border border-line-subtle bg-surface-card px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink-primary hover:border-brand-400"
+          >
+            All Garments
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (!product) {
-    return <div className="mx-auto max-w-7xl px-6 py-16 font-display text-2xl">Product not found</div>;
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-20 text-center">
+        <h1 className="font-display text-2xl font-semibold text-ink-primary">Product not found</h1>
+        <Link
+          href="/products"
+          className="mt-6 inline-block rounded-xl bg-brand-700 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-brand-900"
+        >
+          Browse Collection
+        </Link>
+      </div>
+    );
   }
 
   const gallery = [
